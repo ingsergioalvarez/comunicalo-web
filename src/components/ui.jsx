@@ -5,6 +5,7 @@ import { whatsappUrl, mailtoUrl, registrarLead, areaDeInteres, AREAS, TELEFONOS 
 import { formatoPrecio, INCLUIDO_HOGAR } from '../data/planes';
 import { PlanIcon, PlanFeature } from './PlanIcons';
 import { imgResp } from '../imagenes';
+import { WhatsAppIcon } from './Icon';
 
 export const OPCIONES_INTERES = [
   { id: 'hogar', label: 'Internet para mi casa' },
@@ -14,7 +15,7 @@ export const OPCIONES_INTERES = [
   { id: 'redes-wifi', label: 'Redes, WiFi o cableado' },
   { id: 'lan-to-lan', label: 'Enlaces entre sucursales / VPN' },
   { id: 'cctv', label: 'Cámaras y monitoreo C2' },
-  { id: 'ciberseguridad', label: 'Ciberseguridad / data center' },
+  { id: 'ciberseguridad', label: 'Ciberseguridad / firewall' },
   { id: 'otro', label: 'Otro' },
 ];
 
@@ -243,6 +244,8 @@ export function PlanCard({ plan, tv, precioOculto, onElegir }) {
             </span>
           </div>
 
+          {/* Hogar Comunícalo: además del botón principal, informes directos por WhatsApp con ventas Hogar */}
+          <div className="plan-acciones">
           {precioOculto ? (
             <a href={`#${precioOculto}`} className={`btn-neon-action ${esMx ? 'btn-neon-mx' : ''}`}>
               Ver mi precio <ArrowRight size={17} />
@@ -261,6 +264,19 @@ export function PlanCard({ plan, tv, precioOculto, onElegir }) {
               Me interesa <ArrowRight size={17} />
             </a>
           )}
+          {!esMx && (
+            <a
+              href={whatsappUrl(`Hola Comunícalo, quiero informes del plan ${plan.nombre} (${plan.bajada} Megas${tvTexto ? ` + ${tvTexto}` : ''}).`, AREAS.ventasHogar.wa)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="plan-wa"
+              aria-label={`Pedir informes del plan ${plan.nombre} por WhatsApp`}
+              title="Pedir informes por WhatsApp"
+            >
+              <WhatsAppIcon size={22} />
+            </a>
+          )}
+          </div>
         </div>
 
         <p className="plan-legal-tp">

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { ArrowRight, Phone, MessageCircle, ImageIcon } from 'lucide-react';
+import { ArrowRight, Phone, ImageIcon } from 'lucide-react';
+import { WhatsAppIcon } from '../components/Icon';
 import { Link } from '../router';
 import { SectionHead, Checklist, Faq } from '../components/ui';
 import Coverflow from '../components/Coverflow';
@@ -59,9 +60,9 @@ function TarjetaEvento(x, esActivo) {
           </Link>
           <a
             href={whatsappUrl(`Hola Comunícalo, quiero internet para un evento: ${x.titulo}.`, AREAS.ventasEmpresas.wa)}
-            target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm" tabIndex={tab}
+            target="_blank" rel="noopener noreferrer" className="btn btn-wa btn-sm" tabIndex={tab}
           >
-            <MessageCircle size={14} /> Preguntar
+            <WhatsAppIcon size={16} /> WhatsApp
           </a>
         </div>
       </div>

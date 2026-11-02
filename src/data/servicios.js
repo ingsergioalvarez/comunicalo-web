@@ -91,7 +91,7 @@ export const DIVISIONES = [
     id: 'ti',
     nombre: 'TI y servicios administrados',
     icono: 'server',
-    pitch: 'Telefonía, redes, ciberseguridad y centro de datos para que tu TI simplemente funcione.',
+    pitch: 'Telefonía, redes y ciberseguridad para que tu TI simplemente funcione.',
     imagen: { src: '/img/data-center.webp', alt: 'Ingeniero de sistemas supervisando racks de servidores en centro de datos', width: 720, height: 405, ilustrativa: false },
     servicios: [
       {
@@ -153,21 +153,6 @@ export const DIVISIONES = [
           'Priorización de aplicaciones críticas',
         ],
         idealPara: 'Empresas con datos sensibles, ERP o transacciones.',
-      },
-      {
-        id: 'data-center',
-        titulo: 'Servidores y data center',
-        icono: 'database',
-        imagen: { src: '/img/empresas/data-center.webp', alt: 'Ilustración de un data center con racks de servidores' },
-        badge: 'Housing y hosting',
-        resumen: 'Aloja tus servidores con energía respaldada, clima de precisión y conexión directa a nuestra red.',
-        beneficios: [
-          'Energía con UPS y planta de emergencia',
-          'Climatización de precisión',
-          'Acceso controlado y videovigilancia',
-          'Conexión directa a la red de Comunícalo',
-        ],
-        idealPara: 'ERP, respaldos, plataformas web y archivo digital.',
       },
     ],
   },

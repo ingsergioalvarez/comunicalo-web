@@ -4,6 +4,7 @@ import { ROUTES, NOT_FOUND, TITULO_PESTANA, rutaLegada } from './routes';
 import Layout from './components/Layout';
 import NotFound from './pages/NotFound';
 import { PAGINAS, paginaCargada, cargarPagina } from './paginas';
+import { completarEnlaceWhatsapp } from './data/site';
 
 function setMeta(selector, attr, value) {
   const el = document.head.querySelector(selector);
@@ -18,6 +19,16 @@ function Paginas() {
     const destino = rutaLegada(location.pathname, location.search);
     if (destino) navigate(destino, { replace: true });
   }, [navigate]);
+
+  // Cliente que llegó por el QR de un asesor (lo guarda main.jsx): sus WhatsApp a ventas llevan su nombre
+  useEffect(() => {
+    const alClic = (e) => {
+      const a = e.target.closest?.('a[href^="https://wa.me/"]');
+      if (a) completarEnlaceWhatsapp(a);
+    };
+    document.addEventListener('click', alClic, true);
+    return () => document.removeEventListener('click', alClic, true);
+  }, []);
 
   const Pagina = paginaCargada(path) || NotFound;
   const meta = ROUTES[path] || NOT_FOUND;

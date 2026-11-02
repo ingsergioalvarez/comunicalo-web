@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { ArrowRight, MessageCircle, ImageIcon } from 'lucide-react';
+import { ArrowRight, ImageIcon } from 'lucide-react';
 import { Link } from '../router';
-import Icon from './Icon';
+import Icon, { WhatsAppIcon } from './Icon';
 import Coverflow from './Coverflow';
 import { Checklist } from './ui';
 import { whatsappUrl, AREAS } from '../data/site';
@@ -53,10 +53,10 @@ export default function ServiceCarousel({ servicios, etiqueta }) {
               <Link to={s.id === 'internet-eventos' ? '/cotizar?para=evento' : `/cotizar?para=empresa&servicio=${s.id}`} tabIndex={esActivo ? undefined : -1} className="btn btn-primary btn-sm">Cotizar <ArrowRight size={14} /></Link>
               <a
                 href={whatsappUrl(`Hola Comunícalo, quiero información de ${s.titulo} para mi empresa.`, AREAS.ventasEmpresas.wa)}
-                target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm"
+                target="_blank" rel="noopener noreferrer" className="btn btn-wa btn-sm"
                 tabIndex={esActivo ? undefined : -1}
               >
-                <MessageCircle size={14} /> Preguntar
+                <WhatsAppIcon size={16} /> WhatsApp
               </a>
             </div>
           </div>

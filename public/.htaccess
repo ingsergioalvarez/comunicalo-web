@@ -21,6 +21,8 @@ RewriteRule ^index\.php$ /contacto? [L,R=301]
 RewriteCond %{QUERY_STRING} accion=.+
 RewriteRule ^index\.php$ /transparencia? [L,R=301]
 RewriteRule ^index\.php$ / [L,R=301]
+# Panel de asesores (PHP): el hosting no abre index.php de una carpeta por sí solo
+RewriteRule ^admin/?$ /admin/index.php [L,R=302]
 RewriteRule ^MCR/ /cobertura [L,R=301]
 RewriteRule ^(OTE|TB)/?$ /transparencia [L,R=301]
 
@@ -71,3 +73,7 @@ AddType text/javascript .js .mjs
   # Las respuestas comprimidas varían según lo que acepte el navegador
   Header append Vary Accept-Encoding
 </IfModule>
+# Funciones compartidas de los PHP: solo se incluyen, no se abren desde el navegador
+<Files "comun.php">
+  Require all denied
+</Files>

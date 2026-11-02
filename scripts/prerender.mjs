@@ -70,6 +70,7 @@ function pagina(ruta, meta, html) {
     .replace(/(<meta property="og:title" content=")[^"]*"/, `$1${esc(meta.title)}"`)
     .replace(/(<meta property="og:description" content=")[^"]*"/, `$1${esc(meta.description)}"`)
     .replace(/(<link rel="canonical" href=")[^"]*"/, `$1${canonical}"`)
+    .replace(/<link rel="canonical"[^>]*>/, (c) => (meta.noindex ? '<meta name="robots" content="noindex" />' : c))
     .replace('<!--head-->', `<meta property="og:url" content="${canonical}" />${ruta === '/' ? `\n    <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ''}${PAGINAS[ruta] ? `\n    ${precargasJs(ruta)}` : ''}`)
     .replace('<div id="root"><!--app--></div>', `<div id="root" data-route="${ruta}">${html}</div>`);
   return out;
@@ -93,7 +94,7 @@ fs.writeFileSync(path.join(dist, '404.html'), html404);
 const hoy = new Date().toISOString().slice(0, 10);
 fs.writeFileSync(
   path.join(dist, 'sitemap.xml'),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${RUTAS_PRERENDER.map(
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${RUTAS_PRERENDER.filter((r) => !ROUTES[r].noindex).map(
     (r) => `  <url><loc>${SITE}${r === '/' ? '/' : r}</loc><lastmod>${hoy}</lastmod><priority>${r === '/' ? '1.0' : '0.8'}</priority></url>`
   ).join('\n')}\n</urlset>\n`
 );

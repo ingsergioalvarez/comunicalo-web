@@ -15,6 +15,8 @@ export const PAGINAS = {
   '/cotizar': 'Cotizar',
   '/transparencia': 'Transparencia',
   '/contacto': 'Contacto',
+  // Volante con QR de un asesor (se abre desde el panel /admin); no aparece en el menú ni en buscadores
+  '/volante': 'Volante',
 };
 
 const cargadas = {};

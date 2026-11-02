@@ -8,10 +8,12 @@
     "build": "vite build && vite build --ssr src/entry-server.jsx --outDir .ssr && node scripts/prerender.mjs",
     "preview": "node scripts/serve.mjs",
     "preview:red": "node scripts/serve.mjs --red",
-    "docs:check": "node scripts/check-docs.mjs"
+    "docs:check": "node scripts/check-docs.mjs",
+    "clave-admin": "node scripts/clave-admin.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.16.0",
+    "qrcode-generator": "^1.4.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

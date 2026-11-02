@@ -3,7 +3,11 @@ import { createRoot, hydrateRoot } from 'react-dom/client';
 import App from './App';
 import { normalizar } from './router';
 import { cargarPagina } from './paginas';
+import { verificarAsesorDeUrl } from './data/site';
 import './styles/main.css';
+
+// Asesor del QR (?a=CODIGO): se valida con el servidor en paralelo a la carga de la página
+verificarAsesorDeUrl();
 
 const root = document.getElementById('root');
 const path = normalizar(location.pathname);

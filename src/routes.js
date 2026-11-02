@@ -10,7 +10,7 @@ export const ROUTES = {
   },
   '/empresas': {
     title: 'Internet dedicado y soluciones TI para empresas | Comunícalo',
-    description: 'Internet dedicado simétrico con IP fija, enlaces LAN to LAN, VPN, microondas, telefonía IP, redes WiFi, cableado, ciberseguridad, data center, CCTV y monitoreo C2.',
+    description: 'Internet dedicado simétrico con IP fija, enlaces LAN to LAN, VPN, microondas, telefonía IP, redes WiFi, cableado, ciberseguridad, CCTV y monitoreo C2.',
   },
   '/hogar': {
     title: 'Internet y teléfono para tu casa desde $350 | Comunícalo',
@@ -38,8 +38,15 @@ export const ROUTES = {
   },
   '/contacto': {
     title: 'Contacto, soporte y pagos | Comunícalo',
-    description: 'Teléfonos de ventas y soporte, WhatsApp, portal de pagos y oficinas en Cd. Satélite, Naucalpan, Estado de México.',
+    description: 'Teléfonos de ventas y soporte, WhatsApp, portal de pagos y oficinas en Tlalnepantla, Estado de México.',
   },
+};
+
+// Volante de asesores (herramienta interna): fuera del sitemap y con noindex
+ROUTES['/volante'] = {
+  title: 'Volante de asesor | Comunícalo',
+  description: 'Volante con código QR de un asesor verificado de Comunícalo.',
+  noindex: true,
 };
 
 export const NOT_FOUND = {
@@ -58,7 +65,7 @@ const LEGADO = {
   'Servicios-LAN-to-LAN': '/empresas#lan-to-lan',
   'Servicios-VPN': '/empresas#vpn',
   'Redes-y-Wifi': '/empresas#redes-wifi',
-  'Servidores-Data-Center': '/empresas#data-center',
+  'Servidores-Data-Center': '/empresas#ciberseguridad',
   Contacto: '/contacto',
   'Atencion-clientes': '/contacto',
   Escalacion: '/contacto',

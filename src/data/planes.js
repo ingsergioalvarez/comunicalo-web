@@ -1,5 +1,5 @@
 // Tarifas oficiales y planes residenciales registrados ante el IFT (PDF en public/docs/tarifas).
-// Todos son prepago: recarga mensual con vigencia de 30 días (salvo Plan Inteligente con plazo 12 meses).
+// Todos son prepago: recarga mensual con vigencia de 30 días.
 import { doc } from './documentos';
 
 // ==========================================
@@ -11,21 +11,6 @@ import { doc } from './documentos';
 export const COBERTURA_COMUNICALO = {
   hidalgo: ['Tizayuca', 'Tolcayuca'],
   edomex: ['Tecámac', 'Zumpango', 'Coacalco', 'Tlalnepantla', 'Nopaltepec'],
-};
-
-// Plan de entrada: aplica en cualquier municipio
-export const PLAN_SOLO_INTERNET = {
-  id: 'plan-inteligente',
-  nombre: 'Plan Inteligente',
-  marca: 'Comunícalo',
-  servicio: 'Internet + telefonía fija',
-  bajada: 10,
-  precio: 320,
-  permanencia: 12,
-  folio: '1244978',
-  pdf: doc('tarifas/plan-inteligente.pdf'),
-  telefonia: 'Línea telefónica fija incluida',
-  ideal: 'Navegación, redes sociales y videollamadas al mejor precio',
 };
 
 const IDEAL = {
@@ -111,12 +96,14 @@ export const ZONAS_HOGAR = [
   { id: 'nopaltepec', nombre: 'Nopaltepec', estado: 'Estado de México', planes: PLANES_COMUNICALO_NOPALTEPEC, planesTv: PLANES_COMUNICALO_TV_NOPALTEPEC },
 ];
 
+// Precio más bajo de internet residencial Comunícalo ("desde $X al mes")
+export const PRECIO_DESDE_HOGAR = Math.min(...ZONAS_HOGAR.flatMap((z) => z.planes.map((p) => p.precio)));
+
 // Planes que se dibujan difuminados antes de elegir zona (los más vendidos).
 export const PLANES_HOGAR_DEFAULT = PLANES_COMUNICALO_PAQD;
 
 // Todas las tarifas Comunícalo Hogar (Centro de transparencia)
 export const TARIFAS_COMUNICALO_HOGAR = [
-  PLAN_SOLO_INTERNET,
   ...PLANES_COMUNICALO_PAQD,
   ...PLANES_COMUNICALO_L,
   ...PLANES_COMUNICALO_MET,

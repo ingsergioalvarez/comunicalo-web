@@ -17,7 +17,7 @@ import { TIPOS_EVENTO } from '../data/eventos';
 const A_SERVICIO = {
   'internet-dedicado': 'internet-dedicado', microondas: 'internet-dedicado',
   'lan-to-lan': 'lan-to-lan', vpn: 'vpn', 'telefonia-ip': 'telefonia-ip', 'redes-wifi': 'redes-wifi', cableado: 'redes-wifi',
-  ciberseguridad: 'ciberseguridad', 'data-center': 'data-center',
+  ciberseguridad: 'ciberseguridad',
   cctv: 'cctv', 'monitoreo-c2': 'cctv', 'analitica-lpr': 'cctv', 'mantenimiento-cctv': 'cctv',
 };
 

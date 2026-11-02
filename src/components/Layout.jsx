@@ -1,9 +1,13 @@
-import React, { useEffect, useState } from 'react';
-import { Phone, Menu, X, Moon, Sun, CreditCard, Gauge, MessageCircle, ChevronRight, MapPin, Clock, Mail, FileText } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  Phone, Menu, X, Moon, Sun, CreditCard, Gauge, ChevronRight, MapPin, Clock, Mail, FileText, BadgeCheck, AlertTriangle,
+  ArrowLeft, Building2, CalendarDays, House, Activity, Wallet, MessageSquareWarning,
+} from 'lucide-react';
 import { Link, Ext, useRouter } from '../router';
-import { EMPRESA, TELEFONOS, LINKS, AREAS, whatsappUrl } from '../data/site';
+import { EMPRESA, TELEFONOS, LINKS, AREAS, whatsappUrl, asesorActual, estadoAsesor, formatoCelular } from '../data/site';
 import { DIVISIONES } from '../data/servicios';
 import { doc } from '../data/documentos';
+import { WhatsAppIcon } from './Icon';
 
 const NAV = [
   { to: '/', label: 'Inicio' },
@@ -43,7 +47,7 @@ function useTheme() {
   const alternar = () => {
     const nuevo = tema === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = nuevo;
-    try { localStorage.setItem('tema', nuevo); } catch {}
+    try { sessionStorage.setItem('tema', nuevo); } catch {}
     setTema(nuevo);
   };
   return [tema, alternar];
@@ -117,15 +121,12 @@ function Footer() {
         <div className="footer-grid">
           <div>
             <Link to="/" className="logo" aria-label="Inicio">
-              <img src="/img/logo-comunicalo.webp" alt="Comunícalo de México" width="157" height="48" loading="lazy" />
+              <img src="/img/logo-comunicalo.webp" alt="Comunícalo de México" width="222" height="68" loading="lazy" />
             </Link>
-            <p className="mt-2">
-              Concesionario de telecomunicaciones con Título de Concesión Única (IFT). Internet, telefonía, redes y seguridad para empresas, eventos y hogares.
-            </p>
             <div className="social">
               <Ext href={LINKS.facebook} aria-label="Facebook"><FacebookIcon /></Ext>
               <Ext href={LINKS.twitter} aria-label="X (Twitter)"><XIcon /></Ext>
-              <a href={WA_GENERAL} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><MessageCircle size={18} /></a>
+              <a href={WA_GENERAL} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><WhatsAppIcon size={18} /></a>
             </div>
           </div>
 
@@ -166,19 +167,17 @@ function Footer() {
             <h3>Contacto</h3>
             <ul>
               <li><a href={TELEFONOS.empresas.href}>Empresas: <strong>{TELEFONOS.empresas.num}</strong></a></li>
-              <li><a href={TELEFONOS.empresas2.href}>Empresas: <strong>{TELEFONOS.empresas2.num}</strong></a></li>
               <li><a href={TELEFONOS.hogar.href}>Hogar: <strong>{TELEFONOS.hogar.num}</strong></a></li>
               <li><a href={`mailto:${AREAS.ventasEmpresas.email}`} style={{ display: 'inline-flex', gap: 6, alignItems: 'center', overflowWrap: 'anywhere' }}><Mail size={14} style={{ flexShrink: 0 }} /> {AREAS.ventasEmpresas.email}</a></li>
-              <li><a href={`mailto:${AREAS.soporteHogar.email}`} style={{ display: 'inline-flex', gap: 6, alignItems: 'center', overflowWrap: 'anywhere' }}><Mail size={14} style={{ flexShrink: 0 }} /> {AREAS.soporteHogar.email}</a></li>
+              <li><a href={`mailto:${AREAS.quejasHogar.email}`} style={{ display: 'inline-flex', gap: 6, alignItems: 'center', overflowWrap: 'anywhere' }}><Mail size={14} style={{ flexShrink: 0 }} /> {AREAS.quejasHogar.email}</a></li>
               <li style={{ display: 'flex', gap: 6 }}><MapPin size={14} style={{ marginTop: 4, flexShrink: 0 }} /> <Ext href={EMPRESA.mapa}>{EMPRESA.direccion}</Ext></li>
-              <li style={{ display: 'flex', gap: 6, alignItems: 'center' }}><Clock size={14} /> {EMPRESA.horario}</li>
+              <li style={{ display: 'flex', gap: 6 }}><Clock size={14} style={{ marginTop: 4, flexShrink: 0 }} /> <span>Horario de oficina: {EMPRESA.horario}</span></li>
             </ul>
           </div>
         </div>
       </div>
       <div className="container footer-bottom">
-        <span>© {new Date().getFullYear()} {EMPRESA.razonSocial}. Todos los derechos reservados.</span>
-        <span><Link to="/transparencia">Transparencia IFT / PROFECO</Link> · <a href={doc('aviso-de-privacidad.pdf')}>Privacidad</a></span>
+        <span>© {new Date().getFullYear()} {EMPRESA.razonSocial} Todos los derechos reservados.</span>
       </div>
     </footer>
   );
@@ -196,17 +195,139 @@ const Zap18 = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" /></svg>
 );
 
+// Cliente que llegó por el QR de un asesor: en las páginas de venta se le muestra su asesor verificado
+// o, si el código no es de un asesor activo (volante falso o dado de baja), el contacto oficial de ventas.
+const RUTAS_ASESOR = ['/hogar', '/maxvision', '/cotizar'];
+
+function AvisoAsesor() {
+  const { path } = useRouter();
+  const [info, setInfo] = useState({ asesor: null, invalido: false });
+  useEffect(() => {
+    const leer = () => estadoAsesor().listo && setInfo({ asesor: asesorActual(), invalido: estadoAsesor().codigoInvalido });
+    leer();
+    addEventListener('asesor', leer);
+    return () => removeEventListener('asesor', leer);
+  }, [path]);
+  if (!RUTAS_ASESOR.includes(path)) return null;
+
+  const { asesor, invalido } = info;
+  if (asesor) {
+    const mensaje = `Hola ${asesor.nombre}, vi los paquetes en comunicalo.mx y quiero más información.`;
+    return (
+      <div className="aviso-asesor">
+        <div className="container">
+          <span className="aviso-asesor-verificado"><BadgeCheck size={18} /> Asesor verificado por Comunícalo</span>
+          <strong>{asesor.nombre}</strong>
+          <a className="btn btn-wa btn-sm" href={`https://wa.me/52${asesor.cel}?text=${encodeURIComponent(mensaje)}`} target="_blank" rel="noopener noreferrer">
+            <WhatsAppIcon size={16} /> {formatoCelular(asesor.cel)}
+          </a>
+        </div>
+      </div>
+    );
+  }
+  if (invalido) {
+    const num = path === '/maxvision' ? AREAS.ventasMaxvision.wa : AREAS.ventasHogar.wa;
+    return (
+      <div className="aviso-asesor aviso-asesor--invalido" role="alert">
+        <div className="container">
+          <span><AlertTriangle size={18} /> Este código no corresponde a un asesor activo de Comunícalo. Para contratar escríbenos directo:</span>
+          <a className="btn btn-wa btn-sm" href={whatsappUrl('Hola, recibí un volante con un código de asesor que no es válido y quiero información.', num)} target="_blank" rel="noopener noreferrer">
+            <WhatsAppIcon size={16} /> WhatsApp de ventas
+          </a>
+        </div>
+      </div>
+    );
+  }
+  return null;
+}
+
+// Botón flotante de WhatsApp: primero pregunta el área y luego ofrece los mismos WhatsApp
+// por área que la página de Soporte y contacto. Empresarial y Eventos comparten canales.
+const CANALES_EMPRESA = (sobre) => [
+  { icon: Building2, titulo: 'Ventas', detalle: 'Cotiza y contrata', area: AREAS.ventasEmpresas, wa: `Hola Comunícalo, quiero información de sus servicios para ${sobre}.` },
+  { icon: Activity, titulo: 'NOC 24/7', detalle: 'Reporta una falla de tu enlace', area: AREAS.noc, wa: `Hola Comunícalo, quiero reportar una falla en mi enlace (${sobre}).` },
+];
+const WA_AREAS = [
+  { id: 'empresas', label: 'Empresarial', icon: Building2, canales: CANALES_EMPRESA('empresa') },
+  { id: 'eventos', label: 'Eventos', icon: CalendarDays, canales: CANALES_EMPRESA('un evento') },
+  {
+    id: 'hogar', label: 'Hogar', icon: House, canales: [
+      { icon: House, titulo: 'Ventas Hogar', detalle: 'Contrata internet o TV para tu casa', area: AREAS.ventasHogar, wa: 'Hola Comunícalo, quiero contratar internet para mi casa.' },
+      { icon: MessageSquareWarning, titulo: 'Aclaraciones, quejas y pagos', detalle: 'Reporta tu pago o levanta una queja', area: AREAS.quejasHogar, wa: 'Hola Comunícalo, quiero levantar una aclaración o queja de mi servicio de Hogar.' },
+      { icon: Wallet, titulo: 'Administración', detalle: 'Saldos y estados de cuenta', area: AREAS.cobranzaHogar, wa: 'Hola Comunícalo, quiero consultar mi saldo de Hogar.' },
+    ],
+  },
+];
+
+function WhatsAppFlotante() {
+  const { path } = useRouter();
+  const [abierto, setAbierto] = useState(false);
+  const [areaId, setAreaId] = useState(null);
+  const ref = useRef(null);
+  const area = WA_AREAS.find((a) => a.id === areaId);
+
+  const cerrar = () => { setAbierto(false); setAreaId(null); };
+  useEffect(cerrar, [path]);
+  useEffect(() => {
+    if (!abierto) return undefined;
+    const fuera = (e) => !ref.current?.contains(e.target) && cerrar();
+    const esc = (e) => e.key === 'Escape' && cerrar();
+    document.addEventListener('pointerdown', fuera);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('pointerdown', fuera); document.removeEventListener('keydown', esc); };
+  }, [abierto]);
+
+  return (
+    <div className="wa-flot" ref={ref}>
+      {abierto && (
+        <div className="wa-menu" id="wa-menu" role="dialog" aria-label="Escríbenos por WhatsApp">
+          <div className="wa-menu-head">
+            {area && (
+              <button type="button" className="wa-menu-volver" onClick={() => setAreaId(null)} aria-label="Elegir otra área"><ArrowLeft size={18} /></button>
+            )}
+            <div>
+              <strong>{area ? area.label : '¿Qué área buscas?'}</strong>
+              <span>{area ? 'Elige con quién quieres hablar' : 'Te conectamos con el WhatsApp correcto'}</span>
+            </div>
+            <button type="button" className="wa-menu-volver" onClick={cerrar} aria-label="Cerrar"><X size={18} /></button>
+          </div>
+          <div className="wa-menu-lista">
+            {area
+              ? area.canales.map(({ icon: I, titulo, detalle, area: a, wa }) => (
+                <a key={titulo} className="wa-menu-op" href={whatsappUrl(wa, a.wa)} target="_blank" rel="noopener noreferrer" onClick={cerrar}>
+                  <span className="wa-menu-icon"><I size={18} aria-hidden="true" /></span>
+                  <span className="wa-menu-txt"><strong>{titulo}</strong><small>{detalle}</small></span>
+                  <WhatsAppIcon size={18} className="wa-menu-flecha" />
+                </a>
+              ))
+              : WA_AREAS.map(({ id, label, icon: I }) => (
+                <button key={id} type="button" className="wa-menu-op" onClick={() => setAreaId(id)}>
+                  <span className="wa-menu-icon"><I size={18} aria-hidden="true" /></span>
+                  <span className="wa-menu-txt"><strong>{label}</strong></span>
+                  <ChevronRight size={18} className="wa-menu-flecha" aria-hidden="true" />
+                </button>
+              ))}
+          </div>
+        </div>
+      )}
+      <button type="button" className="wa-float" onClick={() => (abierto ? cerrar() : setAbierto(true))}
+        aria-expanded={abierto} aria-controls="wa-menu" aria-label="Escríbenos por WhatsApp">
+        {abierto ? <X size={28} /> : <WhatsAppIcon size={30} />}
+      </button>
+    </div>
+  );
+}
+
 export default function Layout({ children }) {
   return (
     <>
       <a href="#contenido" className="skip">Saltar al contenido</a>
       <TopBar />
       <Header />
+      <AvisoAsesor />
       <main id="contenido">{children}</main>
       <Footer />
-      <a href={WA_GENERAL} target="_blank" rel="noopener noreferrer" className="wa-float" aria-label="Escríbenos por WhatsApp">
-        <MessageCircle size={28} />
-      </a>
+      <WhatsAppFlotante />
     </>
   );
 }

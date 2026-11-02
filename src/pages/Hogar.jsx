@@ -11,7 +11,7 @@ import { doc } from '../data/documentos';
 import {
   ZONAS_HOGAR,
   PLANES_HOGAR_DEFAULT,
-  PLAN_SOLO_INTERNET,
+  PRECIO_DESDE_HOGAR,
   BARRA_CANALES,
   formatoPrecio
 } from '../data/planes';
@@ -195,12 +195,11 @@ export default function Hogar() {
   const planesZona = verTv
     ? zona.planesTv.filter((p) => p.tvs === tvs)
     : (zona?.planes || PLANES_HOGAR_DEFAULT);
-  // El Plan Inteligente aplica en todos los municipios: va primero en los paquetes de internet.
   const destacadoId = planesZona[1]?.id;
-  const planes = (verTv ? planesZona : [PLAN_SOLO_INTERNET, ...planesZona]).map((p) => ({
+  const planes = planesZona.map((p) => ({
     ...p,
     destacado: p.id === destacadoId,
-    badge: p.id === destacadoId ? 'Más popular' : (p.id === PLAN_SOLO_INTERNET.id ? 'El más económico' : undefined),
+    badge: p.id === destacadoId ? 'Más popular' : undefined,
   }));
   // El precio se revela solo con un municipio de la lista; "otra" o sin elegir lo deja difuminado.
   const precioOculto = zona ? undefined : 'zona-hogar';
@@ -218,7 +217,7 @@ export default function Hogar() {
             </span>
           </div>
           <h1 className="h1 mt-1">
-            Internet de fibra óptica para tu hogar desde <span className="hl">{formatoPrecio(PLAN_SOLO_INTERNET.precio)}</span> al mes
+            Internet de fibra óptica para tu hogar desde <span className="hl">{formatoPrecio(PRECIO_DESDE_HOGAR)}</span> al mes
           </h1>
           <p className="lead">
             Conexión rápida, estable y sin plazos forzosos para navegar, estudiar y trabajar. Red propia con soporte técnico en tu zona.
@@ -415,7 +414,7 @@ export default function Hogar() {
               },
               {
                 p: '¿Los paquetes de Internet + Teléfono tienen plazo forzoso?',
-                r: 'No. Los paquetes de Internet + Teléfono son bajo modalidad de prepago con recargas cada 30 días, lo que te da total libertad y control de tu presupuesto. El único plan con permanencia mínima de 12 meses es el Plan Inteligente ($320/mes).'
+                r: 'No. Los paquetes de Internet + Teléfono son bajo modalidad de prepago con recargas cada 30 días, lo que te da total libertad y control de tu presupuesto.'
               },
               {
                 p: '¿Qué incluye la línea telefónica fija?',

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { MessageCircle, Mail } from 'lucide-react';
 import { whatsappUrl, mailtoUrl, AREAS } from '../data/site';
-import { ZONAS_HOGAR, PLAN_SOLO_INTERNET, formatoPrecio } from '../data/planes';
+import { ZONAS_HOGAR, formatoPrecio } from '../data/planes';
 import {
   Campo, ariaError, SelectEstado, CampoCoordenadas, errorCoordenadas, textoCoordenadas, errorCorreo, telefonoValido,
 } from './campos';
@@ -21,10 +21,10 @@ const PASOS = [
 
 const SIN_PAQUETE = 'asesoria';
 
-// Paquetes disponibles en una zona: Plan Inteligente (aplica en todas), internet y, si hay, TV
+// Paquetes disponibles en una zona: internet y, si hay, TV
 export function paquetesZona(zona) {
   if (!zona) return [];
-  return [PLAN_SOLO_INTERNET, ...zona.planes, ...(zona.planesTv || [])];
+  return [...zona.planes, ...(zona.planesTv || [])];
 }
 
 const descripcion = (p) => [

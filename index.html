@@ -21,11 +21,9 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
     <script>
-      // Aplica el tema guardado (o el del sistema) antes de pintar para evitar parpadeo
+      // Siempre abre en modo claro; el modo oscuro elegido se conserva solo mientras dure la visita (pestaña)
       try {
-        var t = localStorage.getItem('tema');
-        if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        document.documentElement.dataset.theme = t;
+        document.documentElement.dataset.theme = sessionStorage.getItem('tema') || 'light';
       } catch (e) {}
     </script>
   </head>

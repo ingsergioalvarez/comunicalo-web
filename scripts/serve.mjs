@@ -25,14 +25,16 @@ function resolver(urlPath) {
   return null;
 }
 
-// Los formularios guardan en la base real a través de la copia de prueba de lead.php del hosting
-const LEAD_PRUEBA = 'https://comunicalo.mx/api-prueba/lead.php';
+// Los formularios y la verificación de asesores usan la base real a través de las copias de prueba
+// de los PHP en el hosting (/api-prueba)
+const API_PRUEBA = 'https://comunicalo.mx/api-prueba/';
+const API = ['/api/lead.php', '/api/asesor.php'];
 
-async function reenviarLead(req, res) {
+async function reenviarApi(req, res, url) {
   const partes = [];
   for await (const p of req) partes.push(p);
   try {
-    const r = await fetch(LEAD_PRUEBA, {
+    const r = await fetch(API_PRUEBA + path.posix.basename(url.pathname) + url.search, {
       method: req.method,
       headers: { 'Content-Type': 'application/json', 'User-Agent': req.headers['user-agent'] || '' },
       body: req.method === 'POST' ? Buffer.concat(partes) : undefined,
@@ -46,8 +48,9 @@ async function reenviarLead(req, res) {
 }
 
 http.createServer((req, res) => {
-  const { pathname } = new URL(req.url, 'http://x');
-  if (pathname === '/api/lead.php') return reenviarLead(req, res);
+  const url = new URL(req.url, 'http://x');
+  const { pathname } = url;
+  if (API.includes(pathname)) return reenviarApi(req, res, url);
   const archivo = resolver(pathname);
   const destino = archivo || path.join(dist, '404.html');
   const tamano = fs.statSync(destino).size;

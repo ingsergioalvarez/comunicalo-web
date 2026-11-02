@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Building2, Home as HomeIcon, Calendar, ShieldCheck, Award, Headphones, MapPin, ArrowRight, Phone, Network, Activity, Gauge, Handshake, Satellite, Cctv, Globe } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Building2, Home as HomeIcon, Calendar, ShieldCheck, Award, Headphones, MapPin, ArrowRight, Phone, Network, Activity, Gauge, Handshake, Satellite, Cctv, Globe, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from '../router';
 import Icon from '../components/Icon';
 import Coverflow from '../components/Coverflow';
@@ -26,9 +26,9 @@ const SEGMENTOS = {
     tab: 'Hogar',
     icon: HomeIcon,
     eyebrow: 'Internet residencial · Red propia Comunícalo',
-    titulo: <>Internet de alta velocidad en casa <span className="hl">desde $320</span> al mes</>,
+    titulo: <>Internet de alta velocidad en casa <span className="hl">desde $350</span> al mes</>,
     texto: 'Planes residenciales con fibra óptica y telefonía fija para navegar, estudiar y trabajar. Cobertura en Hidalgo y Estado de México.',
-    puntos: ['Planes desde $320/mes con módem WiFi incluido', 'Paquetes PAQ D con telefonía fija ilimitada', 'Servicio técnico local y atención cercana'],
+    puntos: ['Planes desde $350/mes con módem WiFi incluido', 'Paquetes PAQ D con telefonía fija ilimitada', 'Servicio técnico local y atención cercana'],
     cta: { to: '/hogar', label: 'Ver planes para el hogar' },
     tel: TELEFONOS.hogar,
     fondo: '/img/hogar-familia.webp',
@@ -46,32 +46,99 @@ const SEGMENTOS = {
   },
 };
 
-// Mosaico de soluciones: "tam" agranda la tarjeta (xl = 2×2, wide = 2×1)
+// Carrete de soluciones: avanza solo y se repite sin fin
 const SOLUCIONES = [
-  { to: '/empresas#internet-dedicado', icon: 'zap', tam: 'xl', tag: 'Empresas', img: '/img/empresas/internet-dedicado.webp', titulo: 'Internet dedicado', texto: 'Fibra óptica simétrica 1:1 con IP fija para tu empresa.' },
-  { to: '/hogar', icon: 'home', tam: 'wide', tag: 'Hogar', img: '/img/hogar-familia.webp', titulo: 'Internet para el hogar', texto: 'Internet de fibra óptica para tu casa desde $320 al mes.' },
+  { to: '/empresas#internet-dedicado', icon: 'zap', tag: 'Empresas', img: '/img/empresas/internet-dedicado.webp', titulo: 'Internet dedicado', texto: 'Fibra óptica simétrica 1:1 con IP fija para tu empresa.' },
+  { to: '/hogar', icon: 'home', tag: 'Hogar', img: '/img/hogar-familia.webp', titulo: 'Internet para el hogar', texto: 'Internet de fibra óptica para tu casa desde $350 al mes.' },
   { to: '/eventos', icon: 'calendar', tag: 'Eventos', img: '/img/empresas/internet-eventos.webp', titulo: 'Internet para eventos', texto: 'WiFi de alta densidad e ingenieros en sitio.' },
   { to: '/empresas#telefonia-ip', icon: 'phone', tag: 'Empresas', img: '/img/empresas/telefonia-ip.webp', titulo: 'Telefonía IP', texto: 'Conmutador en la nube y ahorro en llamadas.' },
   { to: '/empresas#lan-to-lan', icon: 'share', tag: 'Empresas', img: '/img/empresas/lan-to-lan.webp', titulo: 'LAN to LAN y VPN', texto: 'Conecta tus sucursales en una red privada.' },
   { to: '/empresas#redes-wifi', icon: 'wifi', tag: 'Empresas', img: '/img/empresas/redes-wifi.webp', titulo: 'Redes, WiFi y cableado', texto: 'Diseño e instalación llave en mano.' },
   { to: '/empresas#cctv', icon: 'camera', tag: 'Seguridad', img: '/img/empresas/cctv.webp', titulo: 'CCTV y monitoreo C2', texto: 'Cámaras con vigilancia activa 24/7.' },
-  { to: '/empresas#data-center', icon: 'database', tag: 'Seguridad', img: '/img/empresas/data-center.webp', titulo: 'Data center y ciberseguridad', texto: 'Housing, firewall administrado y respaldo.' },
+  { to: '/empresas#ciberseguridad', icon: 'shield', tag: 'Seguridad', img: '/img/empresas/ciberseguridad.webp', titulo: 'Ciberseguridad', texto: 'Firewall administrado contra ransomware, malware y phishing.' },
 ];
 
 // Fortalezas de la red: mismas cifras que se publican en /cobertura
 const FORTALEZAS = [
   { icon: Network, dato: '6 estados', titulo: 'Red propia de fibra y microondas', texto: 'Fibra óptica y microondas directos en CDMX, Edomex, Morelos, Puebla, Hidalgo y Tlaxcala.' },
   { icon: Activity, dato: '24/7', titulo: 'NOC propio', texto: 'Monitoreamos cada enlace en tiempo real y actuamos antes de que notes una falla.' },
-  { icon: Gauge, dato: '99.95%', titulo: 'SLA de disponibilidad', texto: 'Disponibilidad garantizada por contrato en enlaces dedicados.' },
+  { icon: Gauge, dato: '99.40%', titulo: 'SLA de disponibilidad', texto: 'Disponibilidad garantizada por contrato en enlaces dedicados.' },
   { icon: Handshake, dato: '32 / 32', titulo: 'Cobertura extendida con aliados', texto: 'Red de carriers aliados para llevar tus enlaces a cualquier estado del país.' },
   { icon: Satellite, dato: 'Respaldo', titulo: 'Satelital y LTE / 5G', texto: 'Enlaces de respaldo automático para zonas rurales, parques aislados y continuidad de negocio.' },
   { icon: Cctv, dato: 'C2', titulo: 'Centro de Comando y Control', texto: 'Monitoreo de video 24/7 con protocolos de respuesta ante incidentes.' },
 ];
 
-function TileSolucion({ x, tab, eager }) {
+// Carrete de soluciones: avanza solo y las flechas lo recorren una tarjeta a la vez.
+// La lista va dos veces para que el giro no tenga corte; la copia no la leen lectores de pantalla ni el tabulador.
+// Se pausa al pasar el mouse o al enfocar una tarjeta.
+const VELOCIDAD = 40; // px por segundo
+function CarreteSoluciones() {
+  const pista = useRef(null);
+  const estado = useRef({ pos: 0, pausa: false, salto: null });
+
+  useEffect(() => {
+    const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let ultimo = performance.now();
+    let id;
+    const paso = (t) => {
+      const e = estado.current;
+      const dt = Math.min(t - ultimo, 100) / 1000;
+      ultimo = t;
+      const copia = pista.current.scrollWidth / 2;
+      if (e.salto) {
+        const k = Math.min((t - e.salto.inicio) / 450, 1);
+        e.pos = e.salto.desde + (e.salto.hasta - e.salto.desde) * (1 - (1 - k) ** 3);
+        if (k === 1) e.salto = null;
+      } else if (!e.pausa && !quieto) {
+        e.pos += VELOCIDAD * dt;
+      }
+      // Durante un salto la posición no se recorta, para que varios clics seguidos se sumen
+      if (!e.salto) e.pos = ((e.pos % copia) + copia) % copia;
+      pista.current.style.transform = `translateX(${-(((e.pos % copia) + copia) % copia)}px)`;
+      id = requestAnimationFrame(paso);
+    };
+    id = requestAnimationFrame(paso);
+    return () => cancelAnimationFrame(id);
+  }, []);
+
+  const mover = (dir) => {
+    const e = estado.current;
+    const li = pista.current.querySelector('li');
+    const ancho = li.offsetWidth + parseFloat(getComputedStyle(li.parentElement).columnGap || 0);
+    // Se alinea a la orilla de la tarjeta más cercana (o al destino del salto en curso) y avanza una
+    const hasta = Math.round((e.salto ? e.salto.hasta : e.pos) / ancho) * ancho + dir * ancho;
+    // Hacia atrás desde el inicio se recorre la copia, que está una vuelta adelante
+    const vuelta = hasta < 0 ? pista.current.scrollWidth / 2 : 0;
+    e.pos += vuelta;
+    e.salto = { desde: e.pos, hasta: hasta + vuelta, inicio: performance.now() };
+  };
+  const pausar = (v) => () => { estado.current.pausa = v; };
+
   return (
-    <Link to={x.to} tabIndex={tab} className={`sol-tile${x.tam ? ` sol-tile--${x.tam}` : ''}`}>
-      <img {...imgResp(x.img, x.tam === 'xl' ? 'tarjetaXl' : x.tam === 'wide' ? 'tarjetaAncha' : 'tarjeta')} alt="" className="sol-tile-img" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+    <div className="sol-carrete-marco" onMouseEnter={pausar(true)} onMouseLeave={pausar(false)} onFocus={pausar(true)} onBlur={pausar(false)}>
+      <div className="sol-carrete" role="region" aria-label="Soluciones">
+        <div className="sol-carrete-pista" ref={pista}>
+          {[0, 1].map((copia) => (
+            <ul key={copia} className="sol-carrete-lista" aria-hidden={copia ? 'true' : undefined}>
+              {SOLUCIONES.map((x) => <li key={x.titulo}><TileSolucion x={x} tab={copia ? -1 : undefined} /></li>)}
+            </ul>
+          ))}
+        </div>
+      </div>
+      <button type="button" className="svc-arrow sol-flecha sol-flecha--prev" onClick={() => mover(-1)} aria-label="Anterior">
+        <ChevronLeft size={22} />
+      </button>
+      <button type="button" className="svc-arrow sol-flecha sol-flecha--next" onClick={() => mover(1)} aria-label="Siguiente">
+        <ChevronRight size={22} />
+      </button>
+    </div>
+  );
+}
+
+function TileSolucion({ x, tab }) {
+  return (
+    <Link to={x.to} tabIndex={tab} className="sol-tile">
+      <img {...imgResp(x.img, 'tarjeta')} alt="" className="sol-tile-img" loading="lazy" decoding="async" />
       <span className="sol-tile-tag">{x.tag}</span>
       <div className="sol-tile-body">
         <span className="sol-tile-icon"><Icon name={x.icon} size={20} /></span>
@@ -152,36 +219,13 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section--tight">
-        <div className="container">
-          <div className="stats">
-            <div className="stat"><b>+30 años</b><span>de experiencia de nuestros socios y directivos</span></div>
-            <div className="stat"><b>Concesión IFT</b><span>Red pública de telecomunicaciones autorizada</span></div>
-            <div className="stat"><b>365 días</b><span>de soporte técnico especializado</span></div>
-            <div className="stat"><b>+10 años</b><span>conectando eventos de todo tipo</span></div>
-          </div>
-        </div>
-      </section>
-
       <section className="section">
         <div className="container">
           <SectionHead eyebrow="Soluciones" title="Todo lo que tu empresa o tu casa necesita para estar conectada" center>
             Un solo proveedor para internet, voz, redes, seguridad y entretenimiento.
           </SectionHead>
-          {esMovil ? (
-            <Coverflow
-              items={SOLUCIONES.map((x) => ({ ...x, id: `sol-${x.icon}` }))}
-              etiqueta="Soluciones"
-              className="tiles-carousel"
-              slideClassName="tile-slide"
-              renderSlide={(x, esActivo) => <TileSolucion x={x} tab={esActivo ? undefined : -1} eager />}
-            />
-          ) : (
-            <div className="sol-mosaico">
-              {SOLUCIONES.map((x) => <TileSolucion key={x.titulo} x={x} />)}
-            </div>
-          )}
         </div>
+        <CarreteSoluciones />
       </section>
 
       <section className="section infra">
@@ -261,7 +305,7 @@ export default function Home() {
               <ul className="cob-banner-stats">
                 <li><strong>6 estados</strong> con red propia</li>
                 <li><strong>32 / 32</strong> estados con cobertura nacional</li>
-                <li><strong>99.95%</strong> de disponibilidad</li>
+                <li><strong>99.40%</strong> de disponibilidad</li>
               </ul>
             </div>
           </div>

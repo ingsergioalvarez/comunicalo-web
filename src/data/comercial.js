@@ -144,7 +144,7 @@ export const FAQ_GENERAL = [
   },
   {
     p: '¿Los planes de hogar tienen plazo forzoso?',
-    r: 'Los planes MaxiCom y TriPP no tienen plazo mínimo de permanencia: son de recarga mensual con vigencia de 30 días. El Plan Inteligente tiene permanencia de 12 meses.',
+    r: 'Los planes MaxiCom y TriPP no tienen plazo mínimo de permanencia: son de recarga mensual con vigencia de 30 días.',
   },
   {
     p: '¿Cuánto tarda la instalación?',

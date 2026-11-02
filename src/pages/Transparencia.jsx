@@ -70,7 +70,7 @@ export default function Transparencia() {
       <section className="section" id="tarifas">
         <div className="container">
           <SectionHead eyebrow="Registro público de tarifas" title="Tarifas residenciales registradas ante el IFT">
-            Todas las tarifas son prepago con vigencia de 30 días (Plan Inteligente con plazo de 12 meses). Descarga el formato oficial de información simplificada de cada una.
+            Todas las tarifas son prepago con vigencia de 30 días. Descarga el formato oficial de información simplificada de cada una.
           </SectionHead>
 
           <div className="chips mb-3" role="tablist" aria-label="Filtrar por marca">

@@ -25,7 +25,6 @@ export const SERVICIOS_EMPRESA = [
   { id: 'redes-wifi', label: 'Redes, WiFi empresarial o cableado', cantidad: { label: 'Superficie aproximada (m²)', min: 10, def: 500 } },
   { id: 'cctv', label: 'Cámaras y monitoreo C2', cantidad: { label: 'Número de cámaras', min: 1, def: 8 } },
   { id: 'ciberseguridad', label: 'Ciberseguridad / firewall' },
-  { id: 'data-center', label: 'Data center / hospedaje de equipos' },
   { id: 'otro', label: 'Otro proyecto' },
 ];
 

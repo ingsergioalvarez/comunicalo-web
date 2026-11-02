@@ -9,6 +9,8 @@
 // Los incompletos sin aviso de más de 30 minutos (p. ej. en celular, donde no siempre llega
 // el abandono) se avisan en la siguiente petición que reciba este archivo.
 
+require __DIR__ . '/comun.php';
+
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header_remove('X-Powered-By'); // no anunciar la versión de PHP
@@ -21,11 +23,7 @@ function responder($codigo, $datos) {
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') responder(405, ['ok' => false, 'error' => 'Método no permitido']);
 
-// Busca la configuración primero fuera de la carpeta pública
-$config = null;
-foreach ([__DIR__ . '/../../comunicalo-config.php', __DIR__ . '/../comunicalo-config.php'] as $ruta) {
-  if (is_file($ruta)) { $config = require $ruta; break; }
-}
+$config = cargarConfig();
 if (!$config) responder(500, ['ok' => false, 'error' => 'Configuración no encontrada']);
 
 $entrada = json_decode(file_get_contents('php://input'), true);
@@ -52,6 +50,9 @@ if (isset($entrada['atributos']) && is_array($entrada['atributos'])) {
     if ($clave !== '' && $valor !== '') $atributos[$clave] = $valor;
   }
 }
+// El asesor solo lo pone el servidor, a partir de un código válido (ver más abajo)
+unset($atributos['Asesor']);
+$codigoAsesor = campo($entrada, 'asesor', 10);
 
 $lead = [
   'origen'    => campo($entrada, 'origen', 30) ?: 'cotizacion',
@@ -99,6 +100,7 @@ function avisar($config, $lead, $titulo, $nota = '') {
   $cuerpo .= "\nFecha: " . date('d/m/Y H:i') . "\nIP: {$lead['ip']}\n";
 
   $asunto = "$titulo: " . ($lead['interes'] ?: $lead['origen']) . ' — ' . $lead['nombre'];
+  if (is_array($atributos) && isset($atributos['Asesor'])) $asunto .= " (asesor {$atributos['Asesor']})";
   $cabeceras = [
     'From: ' . $config['correo_remitente'],
     'Content-Type: text/plain; charset=UTF-8',
@@ -122,12 +124,16 @@ $guardado = false;
 $id = null;
 $notificado = 0;
 try {
-  $db = new PDO(
-    "mysql:host={$config['db_host']};dbname={$config['db_nombre']};charset=utf8mb4",
-    $config['db_usuario'],
-    $config['db_clave'],
-    [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
-  );
+  $db = conectarDb($config);
+
+  // Cliente que llegó por el QR de un asesor activo
+  $lead['asesor_id'] = null;
+  $asesor = $codigoAsesor !== '' ? buscarAsesor($db, $codigoAsesor) : null;
+  if ($asesor) {
+    $lead['asesor_id'] = (int) $asesor['id'];
+    $atributos['Asesor'] = $asesor['nombre'] . ' (' . formatoCelular($asesor['celular']) . ')';
+    $lead['atributos'] = json_encode($atributos, JSON_UNESCAPED_UNICODE);
+  }
 
   $previo = null;
   if ($lead['folio'] !== '') {

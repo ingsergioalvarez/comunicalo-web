@@ -32,9 +32,9 @@ export default function Cobertura() {
               Red Carrier Nacional · Concesión Federal Única · 32 Estados
             </span>
           </div>
-          <h1 className="h1 mt-1">Cobertura Nacional 100%: Fibra Óptica, Microondas, Satelital y LTE</h1>
+          <h1 className="h1 mt-1">Cobertura nacional por fibra óptica, microondas, LTE y satelital</h1>
           <p className="lead">
-            Operamos <strong>red propia de alta capacidad</strong> en la Zona Centro (Morelos, Estado de México, Ciudad de México, Puebla, Hidalgo y Tlaxcala) con fibra directa y microondas. Y llegamos a <strong>cada rincón de los 32 estados de la República Mexicana</strong> mediante nuestra <strong>cobertura extendida</strong>, alianzas de conectividad, conectividad LTE y enlaces satelitales.
+            Red propia de fibra óptica y microondas en la Zona Centro, y la tecnología adecuada para llegar a cualquier punto del país.
           </p>
         </div>
       </section>
@@ -45,13 +45,13 @@ export default function Cobertura() {
           <div className="mapa-cyber-section">
             <div className="mapa-cyber-header">
               <span className="mapa-cyber-badge">
-                <Activity size={15} /> Topología Nacional Multi-Tecnología · 32 Estados Conectados
+                <Activity size={15} /> Mapa interactivo
               </span>
               <h2 className="h2" style={{ color: '#fff', textShadow: '0 0 20px rgba(56, 189, 248, 0.4)' }}>
-                Red propia, cobertura extendida y cobertura nacional
+                ¿Cómo te conectamos en tu estado?
               </h2>
               <p className="lead" style={{ color: '#C9D8EA' }}>
-                Mapa de infraestructura en los 32 estados de México: 6 estados centrales con <strong>Red Propia</strong> directa de fibra y microondas, <strong>cobertura extendida</strong> de fibra y microondas en 19 estados, alianzas de conectividad donde no llegamos directo, y LTE y satelital en todo el país.
+                Explora cada tipo de cobertura o busca tu estado para ver la tecnología disponible.
               </p>
             </div>
 
@@ -70,7 +70,7 @@ export default function Cobertura() {
                 <div className="mapa-metric-lbl">Red Propia directa (CDMX, Edomex, Hgo, Pue, Mor, Tlax)</div>
               </div>
               <div className="mapa-metric-card">
-                <div className="mapa-metric-val">99.95%</div>
+                <div className="mapa-metric-val">99.40%</div>
                 <div className="mapa-metric-lbl">SLA de disponibilidad garantizado NOC 24/7</div>
               </div>
             </div>

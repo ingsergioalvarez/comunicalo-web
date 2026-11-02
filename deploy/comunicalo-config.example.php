@@ -19,4 +19,7 @@ return [
     'ventasHogar'     => ['comercialempresarial@comunicalo.mx'],
     'ventasMaxvision' => ['comercialempresarial@comunicalo.mx'],
   ],
+
+  // Contraseña del panel de asesores (/admin): genera esta línea con `npm run clave-admin`
+  'admin_clave' => 'pbkdf2$sha256$200000$SAL$HUELLA',
 ];

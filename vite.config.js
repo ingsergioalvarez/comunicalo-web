@@ -5,11 +5,15 @@ export default defineConfig(({ isSsrBuild }) => ({
   plugins: [react()],
   server: {
     port: 5173,
-    // En desarrollo los formularios guardan en la base real a través de la copia de prueba de lead.php
+    // En desarrollo los formularios y la verificación de asesores usan las copias de prueba de los PHP
     proxy: {
       '/api/lead.php': {
         target: 'https://comunicalo.mx', changeOrigin: true, secure: true,
         rewrite: () => '/api-prueba/lead.php',
+      },
+      '/api/asesor.php': {
+        target: 'https://comunicalo.mx', changeOrigin: true, secure: true,
+        rewrite: (p) => p.replace('/api/', '/api-prueba/'),
       },
     },
   },
