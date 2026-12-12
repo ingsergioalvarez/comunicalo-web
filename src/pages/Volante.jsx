@@ -5,55 +5,14 @@ import { useRouter } from '../router';
 import { WhatsAppIcon } from '../components/Icon';
 import { SITE_URL, consultarAsesor, normalizarCodigo, formatoCelular } from '../data/site';
 import { imgResp } from '../imagenes';
-import {
-  ZONAS_HOGAR, PRECIO_DESDE_HOGAR, PLANES_MAXICOM, PLANES_TRIPLE_PLAY, PLAN_TV, COBERTURA_MAXVISION, formatoPrecio,
-} from '../data/planes';
+import { formatoPrecio } from '../data/planes';
+import { OFERTA_ASESOR as MARCAS, marcasDeAsesor, urlAsesor } from '../data/ofertaAsesor';
 
 // Volante con QR de un asesor dado de alta en el panel (/admin → botón "Volante" → /volante?c=CODIGO).
 // Nombre y celular salen del registro (/api/asesor.php): aquí no se pueden escribir, así nadie arma un
-// volante oficial con otro número. El QR abre /hogar o /maxvision con ?a=CODIGO; ahí el cliente ve al
-// asesor como verificado y su WhatsApp va directo al asesor (ver verificarAsesorDeUrl en data/site.js).
-
-const minimo = (planes) => Math.min(...planes.map((p) => p.precio));
-const megas = ZONAS_HOGAR.flatMap((z) => z.planes.map((p) => p.bajada));
-const municipiosHogar = [...new Set(ZONAS_HOGAR.map((z) => z.nombre.split(' — ')[0].replace(' de Berriozábal', '').replace(' de Baz', '')))];
-
-const MARCAS = {
-  hogar: {
-    ruta: '/hogar',
-    nombre: 'Comunícalo Hogar',
-    logo: '/img/logo-comunicalo.png',
-    foto: '/img/hogar-familia.webp',
-    titulo: 'Internet y teléfono para tu casa',
-    precio: PRECIO_DESDE_HOGAR,
-    puntos: [
-      `Internet de ${Math.min(...megas)} a ${Math.max(...megas)} Megas`,
-      'Línea telefónica fija incluida',
-      'Paquetes con TV en zonas seleccionadas',
-      'Sin plazo forzoso',
-    ],
-    zonas: municipiosHogar.join(' · '),
-    colores: ['#0B1E38', '#1F4BA5'],
-    mensaje: (url) => `¡Hola! Te comparto los paquetes de internet y teléfono para tu casa de Comunícalo: desde ${formatoPrecio(PRECIO_DESDE_HOGAR)} al mes y sin plazo forzoso. Revisa los precios de tu zona y cotiza en un minuto aquí: ${url}`,
-  },
-  maxvision: {
-    ruta: '/maxvision',
-    nombre: 'MAXVISION',
-    logo: '/img/logo-maxvision.webp',
-    foto: '/img/maxvision-familia.webp',
-    titulo: 'Internet, teléfono y TV para tu casa',
-    precio: Math.min(PLAN_TV.precio, minimo(PLANES_MAXICOM)),
-    puntos: [
-      `Internet + teléfono desde ${formatoPrecio(minimo(PLANES_MAXICOM))}`,
-      `Internet + teléfono + TV desde ${formatoPrecio(minimo(PLANES_TRIPLE_PLAY))}`,
-      `Solo TV: ${PLAN_TV.canales} canales por ${formatoPrecio(PLAN_TV.precio)}`,
-      'Sin plazo forzoso',
-    ],
-    zonas: COBERTURA_MAXVISION.municipios.join(' y '),
-    colores: ['#5C0A1E', '#D61F45'],
-    mensaje: (url) => `¡Hola! Te comparto los paquetes de MAXVISION en ${COBERTURA_MAXVISION.municipios.join(' y ')}: internet, teléfono y TV para tu casa sin plazo forzoso. Conoce los precios y cotiza en un minuto aquí: ${url}`,
-  },
-};
+// volante oficial con otro número. El QR abre la landing del asesor (/asesor?a=CODIGO&m=marca): ahí el
+// cliente lo ve como verificado, con la oferta y el formulario, y su WhatsApp va directo al asesor
+// (ver verificarAsesorDeUrl en data/site.js y pages/Asesor.jsx).
 
 const AVISO_VERIFICA = 'Verifica a tu asesor: el QR debe abrir comunicalo.mx y decir "Asesor verificado"';
 
@@ -130,8 +89,26 @@ async function dibujarVolante(m, url, asesor) {
 
   const caja = (x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); };
 
+  // Franja blanca con el logo arriba: así no tapa a las personas de la foto
+  const BH = 150;
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, W, BH);
+  const logo = await cargarImagen(m.logo).catch(() => null);
+  if (logo) {
+    const lh = 92, lw = Math.min((logo.width / logo.height) * lh, 520);
+    ctx.drawImage(logo, 70, (BH - lh) / 2, lw, (lw / logo.width) * logo.height);
+  }
+  ctx.textAlign = 'right';
+  ctx.font = `800 30px ${F}`;
+  ctx.fillStyle = m.colores[1];
+  ctx.fillText('Asesor verificado', W - 70, BH / 2 - 4);
+  ctx.font = `600 26px ${F}`;
+  ctx.fillStyle = '#5A6F89';
+  ctx.fillText('comunicalo.mx', W - 70, BH / 2 + 32);
+  ctx.textAlign = 'left';
+
   // Foto del banner de la página, desvanecida hacia el fondo
-  const FH = 560;
+  const FH = 520;
   const foto = await cargarImagen(m.foto).catch(() => null);
   if (foto) {
     const capa = document.createElement('canvas');
@@ -141,26 +118,17 @@ async function dibujarVolante(m, url, asesor) {
     const k = Math.max(W / foto.width, FH / foto.height);
     c2.drawImage(foto, (W - foto.width * k) / 2, (FH - foto.height * k) / 2, foto.width * k, foto.height * k);
     const mascara = c2.createLinearGradient(0, 0, 0, FH);
-    mascara.addColorStop(0.45, 'rgba(0,0,0,1)');
+    mascara.addColorStop(0.6, 'rgba(0,0,0,1)');
     mascara.addColorStop(1, 'rgba(0,0,0,0)');
     c2.globalCompositeOperation = 'destination-in';
     c2.fillStyle = mascara;
     c2.fillRect(0, 0, W, FH);
-    ctx.drawImage(capa, 0, 0);
-  }
-
-  // Logo sobre una pastilla blanca
-  const logo = await cargarImagen(m.logo).catch(() => null);
-  if (logo) {
-    const lh = 80, lw = (logo.width / logo.height) * lh;
-    ctx.fillStyle = '#fff';
-    caja(60, 50, lw + 50, lh + 32, 22);
-    ctx.drawImage(logo, 85, 66, lw, lh);
+    ctx.drawImage(capa, 0, BH);
   }
 
   ctx.fillStyle = '#fff';
   ctx.font = `800 66px ${F}`;
-  let y = parrafo(ctx, m.titulo, 70, 620, W - 140, 76);
+  let y = parrafo(ctx, m.titulo, 70, BH + FH + 20, W - 140, 76);
   const arriba = y - 30;
 
   // Columna izquierda: precio y puntos
@@ -255,12 +223,12 @@ export default function Volante() {
     return () => { vigente = false; };
   }, [codigo]);
 
-  const marcasDisponibles = !asesor ? [] : asesor.marcas === 'ambas' ? ['hogar', 'maxvision'] : [asesor.marcas];
+  const marcasDisponibles = marcasDeAsesor(asesor);
   const [elegida, setElegida] = useState('hogar');
   const clave = marcasDisponibles.includes(elegida) ? elegida : (marcasDisponibles[0] || 'hogar');
   const m = MARCAS[clave];
 
-  const url = asesor ? `${SITE_URL}${m.ruta}?a=${asesor.codigo}` : '';
+  const url = asesor ? urlAsesor(SITE_URL, asesor.codigo, clave) : '';
   const archivo = asesor ? `volante-${clave}-${asesor.nombre.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-')}.png` : '';
 
   const [grande, setGrande] = useState(false);
@@ -356,7 +324,7 @@ export default function Volante() {
 
           <ol className="vend-pasos mt-3">
             <li>Descarga la imagen o imprime el volante y entrégaselo al asesor.</li>
-            <li>El cliente escanea el QR: la página le muestra al asesor como verificado y su WhatsApp le llega directo a él.</li>
+            <li>El cliente escanea el QR y llega a la página del asesor: lo ve como verificado, con la oferta y el formulario; su WhatsApp y su solicitud le llegan directo a él.</li>
             <li>Ventas recibe cada solicitud por correo con el nombre del asesor; las visitas y los leads se ven en el panel.</li>
             <li>Si el asesor deja de trabajar con ustedes, desactívalo en el panel: su QR deja de mostrarlo.</li>
           </ol>
@@ -364,9 +332,12 @@ export default function Volante() {
 
         {/* Volante: lo que se imprime (ver @media print) */}
         <article className={`volante volante--${clave}`} aria-label="Volante para imprimir">
+          <div className="volante-marca">
+            <img className="volante-logo" src={m.logo} alt={m.nombre} height={44} />
+            <span><strong>Asesor verificado</strong>comunicalo.mx</span>
+          </div>
           <div className="volante-foto">
             <img {...imgResp(m.foto, 'contenido')} alt="" className="volante-foto-img" />
-            <img className="volante-logo" src={m.logo} alt={m.nombre} height={56} />
           </div>
           <h2 className="volante-titulo">{m.titulo}</h2>
           <p className="volante-precio"><small>desde</small> <strong>{formatoPrecio(m.precio)}</strong> <small>al mes</small></p>

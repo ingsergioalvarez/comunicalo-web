@@ -42,6 +42,8 @@ try {
     'codigo' => $asesor['codigo'],
     'nombre' => $asesor['nombre'],
     'celular' => $asesor['celular'],
+    // Número para llamadas; si no se capturó uno distinto es el mismo del WhatsApp
+    'telefono' => $asesor['telefono'] !== '' ? $asesor['telefono'] : $asesor['celular'],
     'marcas' => $asesor['marcas'],
   ]);
 } catch (Throwable $e) {

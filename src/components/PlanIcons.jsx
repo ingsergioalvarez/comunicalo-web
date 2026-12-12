@@ -42,6 +42,10 @@ const TRAZOS = {
       <path d="M19 19a3 3 0 0 1-3 3h-2.5" />
     </>
   ),
+  // Rayo: nuevas velocidades
+  velocidad: (
+    <path d="M13 2.5L4.5 13.5H12l-1 8 8.5-11H12z" />
+  ),
   // Destello: lo ideal del paquete
   ideal: (
     <path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z" />

@@ -17,6 +17,8 @@ export const PAGINAS = {
   '/contacto': 'Contacto',
   // Volante con QR de un asesor (se abre desde el panel /admin); no aparece en el menú ni en buscadores
   '/volante': 'Volante',
+  // Landing del asesor: a donde lleva el QR del volante (?a=CODIGO&m=marca)
+  '/asesor': 'Asesor',
 };
 
 const cargadas = {};

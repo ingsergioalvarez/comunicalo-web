@@ -45,7 +45,7 @@ function codigoNuevo($db) {
 function buscarAsesor($db, $codigo) {
   $codigo = normalizarCodigo($codigo);
   if ($codigo === '') return null;
-  $q = $db->prepare('SELECT id, codigo, nombre, celular, marcas FROM asesores WHERE codigo = ? AND activo = 1 LIMIT 1');
+  $q = $db->prepare('SELECT id, codigo, nombre, celular, telefono, marcas FROM asesores WHERE codigo = ? AND activo = 1 LIMIT 1');
   $q->execute([$codigo]);
   return $q->fetch() ?: null;
 }

@@ -4,10 +4,11 @@ import {
   ArrowLeft, Building2, CalendarDays, House, Activity, Wallet, MessageSquareWarning,
 } from 'lucide-react';
 import { Link, Ext, useRouter } from '../router';
-import { EMPRESA, TELEFONOS, LINKS, AREAS, whatsappUrl, asesorActual, estadoAsesor, formatoCelular } from '../data/site';
+import { EMPRESA, TELEFONOS, LINKS, AREAS, whatsappUrl, whatsappAsesor, formatoCelular } from '../data/site';
 import { DIVISIONES } from '../data/servicios';
 import { doc } from '../data/documentos';
 import { WhatsAppIcon } from './Icon';
+import useAsesor from './useAsesor';
 
 const NAV = [
   { to: '/', label: 'Inicio' },
@@ -201,24 +202,16 @@ const RUTAS_ASESOR = ['/hogar', '/maxvision', '/cotizar'];
 
 function AvisoAsesor() {
   const { path } = useRouter();
-  const [info, setInfo] = useState({ asesor: null, invalido: false });
-  useEffect(() => {
-    const leer = () => estadoAsesor().listo && setInfo({ asesor: asesorActual(), invalido: estadoAsesor().codigoInvalido });
-    leer();
-    addEventListener('asesor', leer);
-    return () => removeEventListener('asesor', leer);
-  }, [path]);
+  const { asesor, invalido } = useAsesor();
   if (!RUTAS_ASESOR.includes(path)) return null;
 
-  const { asesor, invalido } = info;
   if (asesor) {
-    const mensaje = `Hola ${asesor.nombre}, vi los paquetes en comunicalo.mx y quiero más información.`;
     return (
       <div className="aviso-asesor">
         <div className="container">
           <span className="aviso-asesor-verificado"><BadgeCheck size={18} /> Asesor verificado por Comunícalo</span>
           <strong>{asesor.nombre}</strong>
-          <a className="btn btn-wa btn-sm" href={`https://wa.me/52${asesor.cel}?text=${encodeURIComponent(mensaje)}`} target="_blank" rel="noopener noreferrer">
+          <a className="btn btn-wa btn-sm" href={whatsappAsesor(asesor)} target="_blank" rel="noopener noreferrer">
             <WhatsAppIcon size={16} /> {formatoCelular(asesor.cel)}
           </a>
         </div>
@@ -261,6 +254,7 @@ const WA_AREAS = [
 
 function WhatsAppFlotante() {
   const { path } = useRouter();
+  const { asesor } = useAsesor();
   const [abierto, setAbierto] = useState(false);
   const [areaId, setAreaId] = useState(null);
   const ref = useRef(null);
@@ -276,6 +270,17 @@ function WhatsAppFlotante() {
     document.addEventListener('keydown', esc);
     return () => { document.removeEventListener('pointerdown', fuera); document.removeEventListener('keydown', esc); };
   }, [abierto]);
+
+  // En la landing del asesor el botón le escribe directo a él
+  if (path === '/asesor' && asesor) {
+    return (
+      <div className="wa-flot">
+        <a className="wa-float" href={whatsappAsesor(asesor)} target="_blank" rel="noopener noreferrer" aria-label={`Escríbele a ${asesor.nombre} por WhatsApp`}>
+          <WhatsAppIcon size={30} />
+        </a>
+      </div>
+    );
+  }
 
   return (
     <div className="wa-flot" ref={ref}>

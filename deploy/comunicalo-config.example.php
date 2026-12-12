@@ -15,9 +15,9 @@ return [
   // Destino por área (mismas claves que AREAS en src/data/site.js)
   'correo_por_area'  => [
     'ventasEmpresas' => ['comercialempresarial@comunicalo.mx'],
-    // Hogar y MAXVISION contratan por WhatsApp; sus leads se guardan y se avisan a comercial
-    'ventasHogar'     => ['comercialempresarial@comunicalo.mx'],
-    'ventasMaxvision' => ['comercialempresarial@comunicalo.mx'],
+    // Hogar y MAXVISION contratan por WhatsApp; sus leads se guardan y se avisan por correo
+    'ventasHogar'     => ['ggomez@comunicalo.mx'],
+    'ventasMaxvision' => ['ggomez@comunicalo.mx'],
   ],
 
   // Contraseña del panel de asesores (/admin): genera esta línea con `npm run clave-admin`

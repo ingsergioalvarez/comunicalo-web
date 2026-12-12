@@ -131,7 +131,8 @@ try {
   $asesor = $codigoAsesor !== '' ? buscarAsesor($db, $codigoAsesor) : null;
   if ($asesor) {
     $lead['asesor_id'] = (int) $asesor['id'];
-    $atributos['Asesor'] = $asesor['nombre'] . ' (' . formatoCelular($asesor['celular']) . ')';
+    $atributos['Asesor'] = $asesor['nombre'] . ' (WhatsApp ' . formatoCelular($asesor['celular'])
+      . ($asesor['telefono'] !== '' && $asesor['telefono'] !== $asesor['celular'] ? ', llamadas ' . formatoCelular($asesor['telefono']) : '') . ')';
     $lead['atributos'] = json_encode($atributos, JSON_UNESCAPED_UNICODE);
   }
 

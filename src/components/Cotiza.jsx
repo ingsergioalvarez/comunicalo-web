@@ -2,6 +2,7 @@ import React from 'react';
 import { Building2, House, CalendarDays, ArrowRight, Check, Phone, Clock, ShieldCheck, BadgeCheck } from 'lucide-react';
 import { Link } from '../router';
 import { TELEFONOS } from '../data/site';
+import { imgResp } from '../imagenes';
 
 // Piezas para invitar a cotizar. Todos los formularios viven en /cotizar?para=empresa|hogar|evento.
 
@@ -51,12 +52,15 @@ export function CotizaHero({ activo, onElegir }) {
 }
 
 // Banner para las páginas de Empresas, Hogar y Eventos en lugar del formulario
-export function BannerCotizar({ para, id, eyebrow, titulo, texto, puntos = [], extra }) {
+// imagen (opcional): foto a la derecha; con ella los botones pasan debajo del texto
+export function BannerCotizar({ para, id, eyebrow, titulo, texto, puntos = [], extra, imagen }) {
   const tipo = TIPOS_COTIZACION.find((t) => t.id === para);
   const I = tipo.icon;
   return (
-    <div className={`cz-banner cz-banner--${para}`} id={id}>
-      <span className="cz-banner-deco" aria-hidden="true"><I size={220} strokeWidth={1} /></span>
+    <div className={`cz-banner cz-banner--${para}${imagen ? ' cz-banner--foto' : ''}`} id={id}>
+      {imagen
+        ? <img {...imgResp(imagen, 'contenido')} alt="" className="cz-banner-foto" loading="lazy" decoding="async" />
+        : <span className="cz-banner-deco" aria-hidden="true"><I size={220} strokeWidth={1} /></span>}
       <div className="cz-banner-body">
         <span className="cz-badge"><span className="cz-badge-dot" aria-hidden="true" /> {eyebrow}</span>
         <h2 className="h2">{titulo}</h2>

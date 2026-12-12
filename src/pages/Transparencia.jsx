@@ -109,7 +109,7 @@ export default function Transparencia() {
                   <th>Servicio</th>
                   <th>Velocidad (bajada/subida)</th>
                   <th>Precio mensual</th>
-                  <th>Folio IFT</th>
+                  <th>Folio IFT / CRT</th>
                   <th>Ficha oficial</th>
                 </tr>
               </thead>
@@ -125,7 +125,7 @@ export default function Transparencia() {
                     <td>{t.servicio}</td>
                     <td>{t.bajada ? (t.subida ? `${t.bajada} / ${t.subida} Mbps` : `${t.bajada} Mbps`) : 'N/A'}</td>
                     <td><strong>{formatoPrecio(t.precio)}</strong></td>
-                    <td><code>{t.folio}</code></td>
+                    <td>{t.folio ? <code>{t.folio}</code> : <span className="small muted">{t.regulador || 'IFT'} · en asignación</span>}{t.nuevo && <> <span className="plan-nuevo-tag">Nuevas velocidades</span></>}</td>
                     <td>
                       {t.pdf ? (
                         <a className="link" href={t.pdf} target="_blank" rel="noopener">

@@ -49,6 +49,13 @@ ROUTES['/volante'] = {
   noindex: true,
 };
 
+// Landing del asesor (cada vendedor la comparte con su QR): fuera del sitemap y con noindex
+ROUTES['/asesor'] = {
+  title: 'Tu asesor Comunícalo | Internet, teléfono y TV para tu casa',
+  description: 'Contrata internet, teléfono y televisión para tu casa con tu asesor verificado de Comunícalo.',
+  noindex: true,
+};
+
 export const NOT_FOUND = {
   title: 'Página no encontrada | Comunícalo',
   description: 'La página que buscas no existe.',

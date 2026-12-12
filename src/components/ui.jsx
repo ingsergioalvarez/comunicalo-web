@@ -164,11 +164,11 @@ export function PlanCard({ plan, tv, precioOculto, onElegir }) {
   if (esMx) {
     headerGradient = tv ? 'plan-header-mx' : (plan.bajada >= 50 ? 'plan-header-magenta' : 'plan-header-blue');
   } else {
-    if (tv) headerGradient = 'plan-header-purple';
-    else if (plan.bajada >= 100) headerGradient = 'plan-header-orange';
-    else if (plan.bajada >= 50) headerGradient = 'plan-header-magenta';
-    else if (plan.bajada >= 30) headerGradient = 'plan-header-blue';
-    else headerGradient = 'plan-header-cyan';
+    // Comunícalo: escala de azules de la marca; más velocidad = azul más profundo. TV lleva destello ámbar.
+    if (tv) headerGradient = 'plan-header-cl-tv';
+    else if (plan.bajada >= 250) headerGradient = 'plan-header-cl-3';
+    else if (plan.bajada >= 100) headerGradient = 'plan-header-cl-2';
+    else headerGradient = 'plan-header-cl-1';
   }
 
   // Miniatura de equipo según servicio
@@ -186,6 +186,11 @@ export function PlanCard({ plan, tv, precioOculto, onElegir }) {
       {/* Header bar estilo Totalplay */}
       <div className={`plan-header-tp ${headerGradient}`}>
         <div className="plan-header-info">
+          {plan.nuevo && (
+            <span className="plan-nuevo-tag" title={`Nueva tarifa registrada ante la ${plan.regulador || 'CRT'}`}>
+              <PlanIcon name="velocidad" size={12} /> Nuevas velocidades
+            </span>
+          )}
           <span className="plan-name-tag">
             {tv && <PlanIcon name="tv" size={13} />}
             {plan.nombre}
@@ -221,6 +226,9 @@ export function PlanCard({ plan, tv, precioOculto, onElegir }) {
             </PlanFeature>
           ) : (
             <PlanFeature icono="subida"><strong>Subida de {plan.subida} Mbps</strong> para videollamadas</PlanFeature>
+          )}
+          {plan.nuevo && plan.telefonia && plan.subida && (
+            <PlanFeature icono="subida"><strong>Subida de {plan.subida} Mbps</strong> para videollamadas y la nube</PlanFeature>
           )}
           <PlanFeature icono={plan.ideal ? 'ideal' : 'soporte'}>{plan.ideal || 'Soporte técnico preferente en tu municipio'}</PlanFeature>
         </ul>
@@ -282,7 +290,7 @@ export function PlanCard({ plan, tv, precioOculto, onElegir }) {
         <p className="plan-legal-tp">
           {precioOculto ? 'Precio y folio IFT según tu fraccionamiento.' : (
             <>
-              {plan.instalacion ? `Instalación ${formatoPrecio(plan.instalacion)}. ` : ''}Folio IFT {plan.folio}.
+              {plan.instalacion ? `Instalación ${formatoPrecio(plan.instalacion)}. ` : ''}{plan.folio ? `Folio ${plan.regulador || 'IFT'} ${plan.folio}.` : `Tarifa registrada ante la ${plan.regulador || 'IFT'}.`}
               {plan.pdf && <>{' '}<a href={plan.pdf} target="_blank" rel="noopener">Ficha oficial</a></>}
             </>
           )}

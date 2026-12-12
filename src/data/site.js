@@ -65,6 +65,8 @@ export function areaDeInteres(interes) {
 
 export const LINKS = {
   pagos: 'https://comunicalodemexico.com.mx:10443/portal/login',
+  // Mismo portal: los clientes de Tizayuca solicitan ahí el cambio a las nuevas velocidades (nuevo contrato)
+  portalClientes: 'https://comunicalodemexico.com.mx:10443/portal/login',
   speedtest: 'https://www.speedtest.net/',
   facebook: 'https://www.facebook.com/Comun%C3%ADcalo-de-M%C3%A9xico-834196273400398/',
   twitter: 'https://twitter.com/ComunicaloMx',
@@ -95,7 +97,8 @@ export async function consultarAsesor(codigo, visita = false) {
   if (r.status === 404) return null;
   if (!r.ok) throw new Error(`asesor.php ${r.status}`);
   const d = await r.json();
-  return { codigo: d.codigo, nombre: d.nombre, cel: d.celular, marcas: d.marcas };
+  // cel: WhatsApp; tel: llamadas (puede ser otra línea)
+  return { codigo: d.codigo, nombre: d.nombre, cel: d.celular, tel: d.telefono || d.celular, marcas: d.marcas };
 }
 
 const leerGuardado = () => {
@@ -132,7 +135,7 @@ export async function verificarAsesorDeUrl() {
   window.dispatchEvent(new Event('asesor'));
 }
 
-// { codigo, nombre, cel, marcas } del asesor verificado del cliente, o null
+// { codigo, nombre, cel, tel, marcas } del asesor verificado del cliente, o null
 export const asesorActual = leerGuardado;
 
 // Los WhatsApp a ventas Hogar/MAXVISION de un cliente con asesor van directo al celular del asesor
@@ -146,6 +149,9 @@ export function whatsappUrl(mensaje, num = WHATSAPP_NUM) {
   }
   return `https://wa.me/${num}?text=${encodeURIComponent(mensaje)}`;
 }
+
+// WhatsApp directo al asesor para los botones de contacto (los formularios usan whatsappUrl)
+export const whatsappAsesor = (asesor) => `https://wa.me/52${asesor.cel}?text=${encodeURIComponent(`Hola ${asesor.nombre}, vi los paquetes en comunicalo.mx y quiero más información.`)}`;
 
 // Los enlaces de WhatsApp del HTML prerenderizado no traen al asesor: se completa al hacer clic
 export function completarEnlaceWhatsapp(a) {

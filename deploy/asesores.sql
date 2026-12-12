@@ -34,3 +34,7 @@ CREATE TABLE IF NOT EXISTS intentos (
 
 -- Asesor que trajo cada lead (lo valida lead.php con el código)
 ALTER TABLE leads ADD COLUMN asesor_id INT UNSIGNED NULL AFTER pagina, ADD INDEX idx_asesor (asesor_id);
+
+-- 2026-11-03: número para llamadas (algunos asesores usan WhatsApp en una línea y llamadas en otra)
+ALTER TABLE asesores ADD COLUMN telefono CHAR(10) NOT NULL DEFAULT '' AFTER celular;
+UPDATE asesores SET telefono = celular WHERE telefono = '';

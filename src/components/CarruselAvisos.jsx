@@ -18,7 +18,7 @@ function Slide({ s, activo, waNum }) {
       aria-roledescription="diapositiva"
     >
       {s.imagen && !sinImagen && (
-        <img {...imgResp(s.imagen, 'contenido')} alt="" className="cli-slide-img" loading="lazy" decoding="async" onError={() => setSinImagen(true)} />
+        <img {...imgResp(s.imagen, 'contenido')} alt="" className="cli-slide-img" style={s.imagenPos ? { objectPosition: s.imagenPos } : undefined} loading="lazy" decoding="async" onError={() => setSinImagen(true)} />
       )}
       <div className="cli-slide-body">
         <span className="cli-etiqueta">{s.etiqueta}</span>

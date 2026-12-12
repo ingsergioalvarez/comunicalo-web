@@ -1,3 +1,5 @@
+import { LINKS } from './site';
+
 // Carrusel de la sección "Clientes Hogar" (página Hogar).
 // Las dos primeras tarjetas invitan a usar el chatbot de WhatsApp. Para publicar un
 // comunicado importante agrégalo a COMUNICADOS; se inserta al inicio del carrusel.
@@ -8,11 +10,23 @@
 //   titulo    encabezado
 //   texto     descripción breve (1 o 2 renglones)
 //   imagen    ruta en /public, sin texto en la imagen (1600 × 900 recomendado)
+//   imagenPos (opcional) encuadre de la foto si no es 16:9, p. ej. '80% center'
 //   cta       { label, wa }   → abre el chatbot con ese mensaje
 //             { label, href } → enlace externo
 //   puntos    (opcional) lista corta de lo que puede hacer el cliente
 
 export const COMUNICADOS = [
+  // Mismo mensaje que el pop-up de /hogar (AvisoContrato), por si el cliente lo cerró
+  {
+    id: 'nuevo-contrato-crt',
+    etiqueta: 'Aviso para todos nuestros clientes',
+    titulo: 'Actualiza tu contrato: mismo precio, mejor servicio',
+    texto: 'El IFT dejó de existir y la CRT asumió sus funciones: por cumplimiento regulatorio, todos actualizamos contrato. Valida en tu portal si ya eres candidato a nuevas velocidades.',
+    imagen: '/img/hogar/nuevas-velocidades.webp',
+    imagenPos: '80% center',
+    puntos: ['Tu renta no cambia', 'Valida tu velocidad en el portal', 'Actualízalo en línea, sin ir a sucursal'],
+    cta: { label: 'Ir a mi portal y firmar', href: LINKS.portalClientes },
+  },
   // {
   //   id: 'mantenimiento-noviembre',
   //   etiqueta: 'Aviso importante',

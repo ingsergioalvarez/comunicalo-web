@@ -12,6 +12,7 @@ export const TAM = {
   contenido: '(min-width: 1100px) 620px, 94vw',
   mapa: '(min-width: 1100px) 730px, 90vw',
   equipo: '44px',
+  aviso: '(min-width: 540px) 500px, 94vw',
 };
 
 // Atributos src/srcSet/sizes para <img>. Las versiones chicas las genera

@@ -11,6 +11,10 @@ export const FAQ_MAXVISION = [
     r: 'Sí. Los paquetes Triple Play (TriPP) y el paquete MaxiCom TV incluyen un decodificador digital con señal de alta definición para tu televisión. También puedes solicitar decodificadores adicionales.',
   },
   {
+    p: 'Ya soy cliente, ¿tengo que actualizar mi contrato?',
+    r: 'Sí. El IFT dejó de existir y la Comisión Reguladora de Telecomunicaciones (CRT) asumió sus funciones. Por cumplimiento regulatorio, todos los clientes de MAXVISION en Otumba y Axapusco deben actualizar su contrato. Por ahora el trámite se hace en sucursal: acude a tu sucursal MAXVISION y lleva tu identificación oficial para que podamos actualizar tu contrato.',
+  },
+  {
     p: '¿Los paquetes tienen plazo forzoso?',
     r: 'No. Nuestros planes MaxiCom y TriPP son prepago con vigencia de 30 días, lo que te da total libertad y control sin contratos forzosos.',
   },

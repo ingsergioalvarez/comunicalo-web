@@ -14,6 +14,10 @@ header_remove('X-Powered-By');
 
 const INACTIVIDAD = 7200; // la sesión se cierra tras 2 horas sin uso
 const MARCAS = ['hogar' => 'Comunícalo Hogar', 'maxvision' => 'MAXVISION', 'ambas' => 'Ambas'];
+// Áreas de los leads (claves de AREAS en src/data/site.js)
+const AREAS_LEAD = ['ventasEmpresas' => 'Empresas', 'ventasHogar' => 'Hogar', 'ventasMaxvision' => 'MAXVISION'];
+const PERIODOS = ['7' => '7 días', '30' => '30 días', '90' => '90 días', '365' => '12 meses', '0' => 'Todo'];
+const POR_PAGINA = 50;
 
 // PHP 7.2 no acepta SameSite en session_set_cookie_params: se agrega en la ruta
 session_name('comu_admin');
@@ -96,19 +100,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $error === '') {
     $destinoError = $id ? "index.php?editar=$id" : 'index.php?nuevo=1';
     if (mb_strlen($nombre) < 3 || mb_strlen($nombre) > 80) ir($destinoError, 'Escribe el nombre del asesor (3 a 80 letras).');
     if ($celular === '') ir($destinoError, 'El celular debe tener 10 dígitos.');
+    // Teléfono para llamadas: si se deja vacío se usa el mismo del WhatsApp
+    $telefono = trim((string) ($_POST['telefono'] ?? '')) === '' ? $celular : limpiarCelular($_POST['telefono']);
+    if ($telefono === '') ir($destinoError, 'El teléfono para llamadas debe tener 10 dígitos.');
     if ($id) {
-      $db->prepare('UPDATE asesores SET nombre = ?, celular = ?, marcas = ?, notas = ?, activo = ? WHERE id = ?')
-        ->execute([$nombre, $celular, $marcas, $notas, $activo, $id]);
+      $db->prepare('UPDATE asesores SET nombre = ?, celular = ?, telefono = ?, marcas = ?, notas = ?, activo = ? WHERE id = ?')
+        ->execute([$nombre, $celular, $telefono, $marcas, $notas, $activo, $id]);
       ir('index.php', "Se guardaron los cambios de $nombre.");
     }
-    $db->prepare('INSERT INTO asesores (codigo, nombre, celular, marcas, notas, activo) VALUES (?, ?, ?, ?, ?, ?)')
-      ->execute([codigoNuevo($db), $nombre, $celular, $marcas, $notas, $activo]);
+    $db->prepare('INSERT INTO asesores (codigo, nombre, celular, telefono, marcas, notas, activo) VALUES (?, ?, ?, ?, ?, ?, ?)')
+      ->execute([codigoNuevo($db), $nombre, $celular, $telefono, $marcas, $notas, $activo]);
     ir('index.php', "Se dio de alta a $nombre. Ya puedes generar su volante.");
   }
 
   if ($accion === 'alternar' && $id) {
     $db->prepare('UPDATE asesores SET activo = 1 - activo WHERE id = ?')->execute([$id]);
     ir('index.php', 'Se actualizó el estado del asesor.');
+  }
+
+  if ($accion === 'atendido' && $id) {
+    $db->prepare('UPDATE leads SET atendido = 1 - atendido WHERE id = ?')->execute([$id]);
+    // Vuelve al tablero con los mismos filtros
+    $volver = (string) ($_POST['volver'] ?? '');
+    ir(strpos($volver, 'index.php?tablero=') === 0 ? $volver : 'index.php?tablero=1');
   }
 
   if ($accion === 'regenerar' && $id) {
@@ -146,6 +160,7 @@ function cabecera($titulo, $dentro, $csrf) { ?>
   .btn { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--border); background:#fff; color:#0B1B30; border-radius:10px; padding:8px 14px; font:inherit; font-weight:600; cursor:pointer; text-decoration:none; }
   .btn-p { background:var(--brand); border-color:var(--brand); color:#fff; }
   .btn-sm { padding:5px 10px; font-size:.85rem; }
+  .btn-wa { background:#1E8E3E; border-color:#1E8E3E; color:#fff; }
   .btn-claro { background:transparent; color:#fff; border-color:rgba(255,255,255,.4); }
   .aviso { background:#E6EEFA; border:1px solid #BCD0F0; border-radius:10px; padding:10px 14px; margin:14px 0; }
   .error { background:#FDECEF; border-color:#F5B5C2; }
@@ -163,13 +178,42 @@ function cabecera($titulo, $dentro, $csrf) { ?>
   input[type=text], input[type=tel], input[type=password], select { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:10px; font:inherit; }
   .ayuda { color:var(--muted); font-size:.82rem; margin-top:4px; }
   .scroll { overflow-x:auto; }
+  .menu { display:flex; gap:4px; }
+  .menu a { color:#fff; text-decoration:none; font-weight:600; padding:7px 14px; border-radius:10px; }
+  .menu a.sel, .menu a:hover { background:rgba(255,255,255,.14); }
+  .filtros { display:flex; flex-wrap:wrap; gap:10px; align-items:end; background:#fff; border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:14px; }
+  .filtros label { margin:0 0 4px; font-size:.78rem; color:var(--muted); }
+  .filtros select, .filtros input[type=text] { width:auto; min-width:130px; padding:7px 10px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; margin-bottom:14px; }
+  .kpi { background:#fff; border:1px solid var(--border); border-radius:12px; padding:12px 14px; }
+  .kpi b { display:block; font-size:1.7rem; line-height:1.1; }
+  .kpi span { color:var(--muted); font-size:.82rem; }
+  .paneles { display:grid; grid-template-columns:2fr 1fr 1fr; gap:10px; margin-bottom:14px; }
+  @media (max-width: 900px) { .paneles { grid-template-columns:1fr; } }
+  .panel { background:#fff; border:1px solid var(--border); border-radius:12px; padding:12px 14px; min-width:0; }
+  .panel h2 { font-size:.95rem; margin:0 0 10px; }
+  .columnas { display:flex; align-items:flex-end; gap:3px; height:140px; border-bottom:1px solid var(--border); }
+  .columnas div { flex:1; min-width:4px; background:var(--brand); border-radius:3px 3px 0 0; }
+  .columnas div.cero { background:var(--border); height:2px !important; }
+  .eje { display:flex; justify-content:space-between; font-size:.72rem; color:var(--muted); margin-top:4px; }
+  .barra { display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:2px 8px; font-size:.85rem; margin-bottom:8px; }
+  .barra i { grid-column:1 / -1; display:block; height:6px; border-radius:3px; background:var(--brand); }
+  .barra span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  details summary { cursor:pointer; color:var(--brand); font-weight:600; }
+  .detalle { margin-top:8px; font-size:.85rem; white-space:normal; }
+  .detalle dt { font-weight:700; } .detalle dd { margin:0 0 6px; }
+  .paginas { display:flex; gap:6px; align-items:center; margin:12px 0; }
   @media (max-width: 720px) { .ocultar-movil { display:none; } }
 </style>
 </head>
 <body>
 <header><div class="in">
   <a href="index.php"><img src="/img/logo-comunicalo.webp" alt="Comunícalo"></a>
-  <strong>Panel de asesores</strong>
+  <?php if ($dentro): ?>
+    <nav class="menu"><a href="index.php" <?= isset($_GET['tablero']) ? '' : 'class="sel"' ?>>Asesores</a><a href="index.php?tablero=1" <?= isset($_GET['tablero']) ? 'class="sel"' : '' ?>>Leads</a></nav>
+  <?php else: ?>
+    <strong>Panel de asesores</strong>
+  <?php endif; ?>
   <?php if ($dentro): ?>
     <form method="post" class="linea"><?= $csrf ?><input type="hidden" name="accion" value="salir"><button class="btn btn-sm btn-claro">Salir</button></form>
   <?php endif; ?>
@@ -178,6 +222,33 @@ function cabecera($titulo, $dentro, $csrf) { ?>
 <?php }
 
 function pie() { echo "</main>\n</body>\n</html>\n"; }
+
+// Mensaje de WhatsApp para enviarle al asesor su volante y explicarle cómo usarlo
+function whatsappAsesor($a) {
+  $base = 'https://comunicalo.mx';
+  $marcas = $a['marcas'] === 'ambas' ? ['hogar', 'maxvision'] : [$a['marcas']];
+  $paginas = '';
+  foreach ($marcas as $m) {
+    $paginas .= (count($marcas) > 1 ? '• ' . MARCAS[$m] . ': ' : '') . $base . '/asesor?a=' . $a['codigo'] . '&m=' . $m . "\n";
+  }
+  $nombre = explode(' ', trim($a['nombre']))[0];
+  $msg = "¡Hola, {$nombre}! 👋\n\n"
+    . "Ya tienes tu *volante oficial de Comunícalo* con tu *código QR personal* (código *{$a['codigo']}*).\n\n"
+    . "📥 *Descarga o imprime tu volante aquí:*\n{$base}/volante?c={$a['codigo']}\n\n"
+    . "🔗 *Tu página personal* (es a donde lleva tu QR; también puedes compartirla directo por WhatsApp o redes):\n{$paginas}\n"
+    . "📲 *¿Cómo funciona?*\n"
+    . "Cuando el cliente escanea tu QR ve tu nombre como *Asesor verificado por Comunícalo*, los paquetes y precios oficiales y un formulario. "
+    . "Si llena el formulario o da clic en WhatsApp, *te escribe directo a ti* y la solicitud queda registrada a tu nombre, así ningún cliente se pierde.\n\n"
+    . "🚀 *Tips*\n"
+    . "1️⃣ Pide al cliente que escanee el QR frente a ti: así comprueba que eres asesor verificado.\n"
+    . "2️⃣ Responde rápido los mensajes que te lleguen. ⏱️\n\n"
+    . "⚠️ *Importante*\n"
+    . "• No modifiques el volante ni el QR; es personal.\n"
+    . "• Si cambias de celular avísanos: tu volante se actualiza solo, sin imprimir otro.\n"
+    . "• Los pagos se hacen solo por los canales oficiales de comunicalo.mx.\n\n"
+    . "¿Dudas? Escríbenos por aquí. ¡Mucho éxito! 💪\n*Equipo Comunícalo*";
+  return 'https://wa.me/52' . $a['celular'] . '?text=' . rawurlencode($msg);
+}
 
 if ($error !== '') {
   cabecera('Error', false, $csrf);
@@ -202,7 +273,7 @@ if (!$dentro) {
 
 // Formulario de alta / edición
 if (isset($_GET['nuevo']) || isset($_GET['editar'])) {
-  $a = ['id' => 0, 'codigo' => '', 'nombre' => '', 'celular' => '', 'marcas' => 'hogar', 'notas' => '', 'activo' => 1];
+  $a = ['id' => 0, 'codigo' => '', 'nombre' => '', 'celular' => '', 'telefono' => '', 'marcas' => 'hogar', 'notas' => '', 'activo' => 1];
   if (isset($_GET['editar'])) {
     $q = $db->prepare('SELECT * FROM asesores WHERE id = ?');
     $q->execute([(int) $_GET['editar']]);
@@ -219,6 +290,9 @@ if (isset($_GET['nuevo']) || isset($_GET['editar'])) {
     <label for="celular">Celular con WhatsApp</label>
     <input type="tel" id="celular" name="celular" value="<?= e(formatoCelular($a['celular'])) ?>" placeholder="55 1234 5678" maxlength="20" required>
     <p class="ayuda">Los clientes que escaneen su QR le escribirán a este número.</p>
+    <label for="telefono">Teléfono para llamadas</label>
+    <input type="tel" id="telefono" name="telefono" value="<?= e(formatoCelular($a['telefono'])) ?>" placeholder="Vacío = el mismo del WhatsApp" maxlength="20">
+    <p class="ayuda">Al que marca el botón "Llamar" de su página. Déjalo vacío si recibe llamadas en el mismo número del WhatsApp.</p>
     <label for="marcas">Vende</label>
     <select id="marcas" name="marcas">
       <?php foreach (MARCAS as $clave => $etiqueta): ?>
@@ -245,35 +319,207 @@ if (isset($_GET['nuevo']) || isset($_GET['editar'])) {
   exit;
 }
 
-// Leads de un asesor
-if (isset($_GET['leads'])) {
-  $q = $db->prepare('SELECT * FROM asesores WHERE id = ?');
-  $q->execute([(int) $_GET['leads']]);
-  $a = $q->fetch() ?: ir('index.php', 'Ese asesor no existe.');
-  $q = $db->prepare('SELECT creado, estado, interes, nombre, telefono, zona FROM leads WHERE asesor_id = ? ORDER BY id DESC LIMIT 200');
-  $q->execute([$a['id']]);
-  $leads = $q->fetchAll();
-  cabecera('Leads de ' . $a['nombre'], true, $csrf); ?>
-  <p><a href="index.php">← Volver a la lista</a></p>
-  <h1>Leads de <?= e($a['nombre']) ?> (<?= count($leads) ?>)</h1>
+// Los enlaces anteriores "leads de un asesor" abren el tablero filtrado por ese asesor
+if (isset($_GET['leads'])) ir('index.php?tablero=1&dias=0&asesor=' . (int) $_GET['leads']);
+
+// ---------- Tablero de leads ----------
+if (isset($_GET['tablero'])) {
+  $f = [
+    'dias'     => array_key_exists($_GET['dias'] ?? '30', PERIODOS) ? (string) ($_GET['dias'] ?? '30') : '30',
+    'area'     => array_key_exists($_GET['area'] ?? '', AREAS_LEAD) ? $_GET['area'] : '',
+    'estado'   => in_array($_GET['estado'] ?? '', ['completo', 'incompleto'], true) ? $_GET['estado'] : '',
+    'asesor'   => preg_match('/^(\d+|con|sin)$/', (string) ($_GET['asesor'] ?? '')) ? $_GET['asesor'] : '',
+    'atendido' => in_array($_GET['atendido'] ?? '', ['0', '1'], true) ? $_GET['atendido'] : '',
+    'q'        => mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 80),
+  ];
+  $pag = max(1, (int) ($_GET['pag'] ?? 1));
+
+  // Filtros comunes (l = tabla leads)
+  $donde = ['1 = 1'];
+  $p = [];
+  if ($f['dias'] !== '0') $donde[] = 'l.creado >= (NOW() - INTERVAL ' . (int) $f['dias'] . ' DAY)';
+  if ($f['area'] !== '') { $donde[] = 'l.area = ?'; $p[] = $f['area']; }
+  if ($f['estado'] !== '') { $donde[] = 'l.estado = ?'; $p[] = $f['estado']; }
+  if ($f['asesor'] === 'con') $donde[] = 'l.asesor_id IS NOT NULL';
+  elseif ($f['asesor'] === 'sin') $donde[] = 'l.asesor_id IS NULL';
+  elseif ($f['asesor'] !== '') { $donde[] = 'l.asesor_id = ?'; $p[] = (int) $f['asesor']; }
+  if ($f['atendido'] !== '') { $donde[] = 'l.atendido = ?'; $p[] = (int) $f['atendido']; }
+  if ($f['q'] !== '') {
+    $donde[] = '(l.nombre LIKE ? OR l.telefono LIKE ? OR l.correo LIKE ? OR l.empresa LIKE ? OR l.zona LIKE ? OR l.interes LIKE ?)';
+    $like = '%' . addcslashes($f['q'], '%_\\') . '%';
+    array_push($p, $like, $like, $like, $like, $like, $like);
+  }
+  $where = implode(' AND ', $donde);
+  $consulta = function ($sql) use ($db, $p) { $q = $db->prepare($sql); $q->execute($p); return $q; };
+
+  // Descarga en CSV (se abre en Excel) con los mismos filtros
+  if (isset($_GET['csv'])) {
+    $q = $consulta("SELECT l.*, a.nombre AS asesor FROM leads l LEFT JOIN asesores a ON a.id = l.asesor_id WHERE $where ORDER BY l.id DESC");
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="leads-' . date('Y-m-d') . '.csv"');
+    $out = fopen('php://output', 'w');
+    fwrite($out, "\xEF\xBB\xBF"); // BOM: así Excel respeta los acentos
+    fputcsv($out, ['Fecha', 'Estado', 'Área', 'Formulario', 'Interés', 'Nombre', 'Empresa', 'Teléfono', 'Correo', 'Zona', 'Asesor', 'Atendido', 'Mensaje', 'Detalle', 'Página']);
+    foreach ($q as $l) {
+      $det = [];
+      foreach ((array) json_decode((string) $l['atributos'], true) as $k => $v) $det[] = "$k: " . (is_array($v) ? implode(', ', $v) : $v);
+      fputcsv($out, [
+        date('d/m/Y H:i', strtotime($l['creado'])), $l['estado'], AREAS_LEAD[$l['area']] ?? $l['area'], $l['origen'], $l['interes'],
+        $l['nombre'], $l['empresa'], $l['telefono'], $l['correo'], $l['zona'], $l['asesor'] ?? '', $l['atendido'] ? 'Sí' : 'No',
+        $l['mensaje'], implode(' | ', $det), $l['pagina'],
+      ]);
+    }
+    fclose($out);
+    exit;
+  }
+
+  $tot = $consulta("SELECT COUNT(*) total, SUM(l.estado = 'completo') completos, SUM(l.estado = 'incompleto') incompletos,
+    SUM(l.asesor_id IS NOT NULL) con_asesor, SUM(l.estado = 'completo' AND l.atendido = 0) pendientes FROM leads l WHERE $where")->fetch();
+
+  // Gráfica: por día hasta 30 días, por semana en 90 días y por mes en periodos más largos
+  $dias = (int) $f['dias'];
+  if ($dias && $dias <= 30) { $grupo = "DATE_FORMAT(l.creado, '%Y-%m-%d')"; $unidad = 'día'; }
+  elseif ($dias === 90) { $grupo = "DATE_FORMAT(l.creado - INTERVAL WEEKDAY(l.creado) DAY, '%Y-%m-%d')"; $unidad = 'semana'; }
+  else { $grupo = "DATE_FORMAT(l.creado, '%Y-%m')"; $unidad = 'mes'; }
+  $serie = [];
+  foreach ($consulta("SELECT $grupo k, COUNT(*) n FROM leads l WHERE $where GROUP BY k") as $r) $serie[$r['k']] = (int) $r['n'];
+  // Rellena los huecos para que se vean también los días, semanas o meses sin leads
+  $puntos = [];
+  if ($unidad === 'día') {
+    for ($i = $dias - 1; $i >= 0; $i--) { $k = date('Y-m-d', strtotime("-$i day")); $puntos[$k] = $serie[$k] ?? 0; }
+  } elseif ($unidad === 'semana') {
+    $lunes = strtotime('monday this week');
+    for ($i = 12; $i >= 0; $i--) { $k = date('Y-m-d', strtotime("-$i week", $lunes)); $puntos[$k] = $serie[$k] ?? 0; }
+  } else {
+    $meses = 12;
+    if (!$dias && $serie) $meses = (int) round((time() - strtotime(min(array_keys($serie)) . '-01')) / 2629800) + 1;
+    for ($i = max(1, min($meses, 24)) - 1; $i >= 0; $i--) { $k = date('Y-m', strtotime("first day of -$i month")); $puntos[$k] = $serie[$k] ?? 0; }
+  }
+  $maxSerie = max(1, max($puntos));
+  $etiqueta = function ($k) use ($unidad) {
+    $mes = ['', 'ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+    $t = strtotime(strlen($k) === 7 ? "$k-01" : $k);
+    return $unidad === 'mes' ? $mes[(int) date('n', $t)] . ' ' . date('y', $t) : date('j', $t) . ' ' . $mes[(int) date('n', $t)];
+  };
+
+  $porArea = $consulta("SELECT l.area k, COUNT(*) n FROM leads l WHERE $where GROUP BY l.area ORDER BY n DESC")->fetchAll();
+  $porAsesor = $consulta("SELECT COALESCE(a.nombre, 'Sin asesor (sitio)') k, COUNT(*) n FROM leads l LEFT JOIN asesores a ON a.id = l.asesor_id WHERE $where GROUP BY k ORDER BY n DESC LIMIT 8")->fetchAll();
+  $porInteres = $consulta("SELECT IF(l.interes = '', l.origen, l.interes) k, COUNT(*) n FROM leads l WHERE $where GROUP BY k ORDER BY n DESC LIMIT 8")->fetchAll();
+
+  $total = (int) $tot['total'];
+  $paginas = max(1, (int) ceil($total / POR_PAGINA));
+  $pag = min($pag, $paginas);
+  $leads = $consulta("SELECT l.*, a.nombre AS asesor FROM leads l LEFT JOIN asesores a ON a.id = l.asesor_id WHERE $where ORDER BY l.id DESC LIMIT "
+    . POR_PAGINA . ' OFFSET ' . (($pag - 1) * POR_PAGINA))->fetchAll();
+  $asesoresLista = $db->query('SELECT id, nombre FROM asesores ORDER BY nombre')->fetchAll();
+
+  $url = function ($cambios = []) use ($f) {
+    return 'index.php?' . http_build_query(array_merge(['tablero' => 1], array_filter($f, 'strlen'), $cambios));
+  };
+  $aqui = $url(['pag' => $pag]);
+  $barras = function ($filas, $nombres = []) {
+    if (!$filas) { echo '<p class="ayuda">Sin datos.</p>'; return; }
+    $max = 1;
+    foreach ($filas as $r) $max = max($max, (int) $r['n']);
+    foreach ($filas as $r) {
+      $nombre = $nombres[$r['k']] ?? ($r['k'] !== '' ? $r['k'] : 'Sin área');
+      echo '<div class="barra"><span title="' . e($nombre) . '">' . e($nombre) . '</span><b>' . (int) $r['n'] . '</b><i style="width:' . round($r['n'] / $max * 100) . '%"></i></div>';
+    }
+  };
+
+  cabecera('Leads', true, $csrf); ?>
+  <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap">
+    <h1>Leads</h1>
+    <a class="btn" href="<?= e($url(['csv' => 1])) ?>">Descargar Excel (CSV)</a>
+  </div>
+  <?php if ($aviso): ?><div class="aviso"><?= e($aviso) ?></div><?php endif; ?>
+
+  <form class="filtros" method="get">
+    <input type="hidden" name="tablero" value="1">
+    <div><label for="f-dias">Periodo</label><select id="f-dias" name="dias">
+      <?php foreach (PERIODOS as $k => $v): ?><option value="<?= $k ?>" <?= $f['dias'] === (string) $k ? 'selected' : '' ?>><?= $v ?></option><?php endforeach; ?>
+    </select></div>
+    <div><label for="f-area">Área</label><select id="f-area" name="area"><option value="">Todas</option>
+      <?php foreach (AREAS_LEAD as $k => $v): ?><option value="<?= $k ?>" <?= $f['area'] === $k ? 'selected' : '' ?>><?= $v ?></option><?php endforeach; ?>
+    </select></div>
+    <div><label for="f-estado">Estado</label><select id="f-estado" name="estado"><option value="">Todos</option>
+      <option value="completo" <?= $f['estado'] === 'completo' ? 'selected' : '' ?>>Completos</option>
+      <option value="incompleto" <?= $f['estado'] === 'incompleto' ? 'selected' : '' ?>>Incompletos</option>
+    </select></div>
+    <div><label for="f-asesor">Asesor</label><select id="f-asesor" name="asesor"><option value="">Todos</option>
+      <option value="con" <?= $f['asesor'] === 'con' ? 'selected' : '' ?>>Con asesor (QR)</option>
+      <option value="sin" <?= $f['asesor'] === 'sin' ? 'selected' : '' ?>>Sin asesor (sitio)</option>
+      <?php foreach ($asesoresLista as $a): ?><option value="<?= (int) $a['id'] ?>" <?= $f['asesor'] === (string) $a['id'] ? 'selected' : '' ?>><?= e($a['nombre']) ?></option><?php endforeach; ?>
+    </select></div>
+    <div><label for="f-atendido">Seguimiento</label><select id="f-atendido" name="atendido"><option value="">Todos</option>
+      <option value="0" <?= $f['atendido'] === '0' ? 'selected' : '' ?>>Pendientes</option>
+      <option value="1" <?= $f['atendido'] === '1' ? 'selected' : '' ?>>Atendidos</option>
+    </select></div>
+    <div><label for="f-q">Buscar</label><input type="text" id="f-q" name="q" value="<?= e($f['q']) ?>" placeholder="Nombre, teléfono, correo…"></div>
+    <div><button class="btn btn-p">Filtrar</button> <a class="btn" href="index.php?tablero=1">Limpiar</a></div>
+  </form>
+
+  <div class="kpis">
+    <div class="kpi"><b><?= $total ?></b><span>Leads en el periodo</span></div>
+    <div class="kpi"><b><?= (int) $tot['completos'] ?></b><span>Completos (enviaron el formulario)</span></div>
+    <div class="kpi"><b><?= (int) $tot['incompletos'] ?></b><span>Incompletos (se quedaron a medias)</span></div>
+    <div class="kpi"><b><?= (int) $tot['con_asesor'] ?></b><span>Llegaron por QR de asesor</span></div>
+    <div class="kpi"><b><?= (int) $tot['pendientes'] ?></b><span>Completos sin atender</span></div>
+  </div>
+
+  <div class="paneles">
+    <div class="panel">
+      <h2>Leads por <?= $unidad ?></h2>
+      <div class="columnas">
+        <?php foreach ($puntos as $k => $n): ?><div class="<?= $n ? '' : 'cero' ?>" style="height:<?= round($n / $maxSerie * 100) ?>%" title="<?= e($etiqueta($k)) ?>: <?= $n ?>"></div><?php endforeach; ?>
+      </div>
+      <?php $claves = array_keys($puntos); ?>
+      <div class="eje"><span><?= e($etiqueta($claves[0])) ?></span><span>máx. <?= $maxSerie ?> por <?= $unidad ?></span><span><?= e($etiqueta(end($claves))) ?></span></div>
+    </div>
+    <div class="panel"><h2>Por área</h2><?php $barras($porArea, AREAS_LEAD); ?></div>
+    <div class="panel"><h2>Por asesor</h2><?php $barras($porAsesor); ?><h2 style="margin-top:14px">Por interés</h2><?php $barras($porInteres); ?></div>
+  </div>
+
   <?php if (!$leads): ?>
-    <p>Todavía no hay solicitudes de clientes que llegaron por su QR.</p>
+    <p>No hay leads con estos filtros.</p>
   <?php else: ?>
     <div class="scroll"><table class="tabla">
-      <tr><th>Fecha</th><th>Estado</th><th>Interés</th><th>Cliente</th><th>Teléfono</th><th class="ocultar-movil">Zona</th></tr>
-      <?php foreach ($leads as $l): ?>
+      <tr><th>Fecha</th><th>Cliente</th><th>Contacto</th><th class="ocultar-movil">Área / interés</th><th class="ocultar-movil">Asesor</th><th>Estado</th><th>Seguimiento</th></tr>
+      <?php foreach ($leads as $l):
+        $tel = preg_replace('/\D/', '', $l['telefono']);
+        $det = (array) json_decode((string) $l['atributos'], true); ?>
         <tr>
-          <td><?= e(date('d/m/Y H:i', strtotime($l['creado']))) ?></td>
+          <td><?= e(date('d/m/Y', strtotime($l['creado']))) ?><br><span class="ayuda"><?= e(date('H:i', strtotime($l['creado']))) ?></span></td>
+          <td><strong><?= e($l['nombre']) ?></strong><?php if ($l['empresa'] !== ''): ?><br><span class="ayuda"><?= e($l['empresa']) ?></span><?php endif; ?>
+            <details><summary>Ver detalle</summary><dl class="detalle">
+              <?php if ($l['zona'] !== ''): ?><dt>Zona</dt><dd><?= e($l['zona']) ?></dd><?php endif; ?>
+              <?php foreach ($det as $k => $v): ?><dt><?= e($k) ?></dt><dd><?= e(is_array($v) ? implode(', ', $v) : $v) ?></dd><?php endforeach; ?>
+              <?php if (trim((string) $l['mensaje']) !== ''): ?><dt>Mensaje</dt><dd><?= nl2br(e($l['mensaje'])) ?></dd><?php endif; ?>
+              <dt>Formulario</dt><dd><?= e($l['origen']) ?><?= $l['pagina'] !== '' ? ' · ' . e($l['pagina']) : '' ?></dd>
+            </dl></details>
+          </td>
+          <td><a href="tel:<?= e($tel) ?>"><?= e($l['telefono']) ?></a>
+            <?php if (strlen($tel) >= 10): ?><br><a href="https://wa.me/52<?= e(substr($tel, -10)) ?>" target="_blank" rel="noopener">WhatsApp</a><?php endif; ?>
+            <?php if ($l['correo'] !== ''): ?><br><a href="mailto:<?= e($l['correo']) ?>"><?= e($l['correo']) ?></a><?php endif; ?></td>
+          <td class="ocultar-movil"><?= e(AREAS_LEAD[$l['area']] ?? ($l['area'] !== '' ? $l['area'] : '—')) ?><br><span class="ayuda"><?= e($l['interes']) ?></span></td>
+          <td class="ocultar-movil"><?= e($l['asesor'] ?? '—') ?></td>
           <td><span class="etq <?= $l['estado'] === 'completo' ? 'si' : 'no' ?>"><?= e($l['estado']) ?></span></td>
-          <td><?= e($l['interes']) ?></td>
-          <td><?= e($l['nombre']) ?></td>
-          <td><a href="tel:<?= e($l['telefono']) ?>"><?= e($l['telefono']) ?></a></td>
-          <td class="ocultar-movil"><?= e($l['zona']) ?></td>
+          <td><form method="post" class="linea"><?= $csrf ?><input type="hidden" name="accion" value="atendido"><input type="hidden" name="id" value="<?= (int) $l['id'] ?>"><input type="hidden" name="volver" value="<?= e($aqui) ?>">
+            <button class="btn btn-sm <?= $l['atendido'] ? '' : 'btn-p' ?>" title="<?= $l['atendido'] ? 'Volver a marcar como pendiente' : 'Marcar como atendido' ?>"><?= $l['atendido'] ? '✓ Atendido' : 'Marcar atendido' ?></button></form></td>
         </tr>
       <?php endforeach; ?>
     </table></div>
-  <?php endif;
-  pie();
+    <?php if ($paginas > 1): ?>
+      <div class="paginas">
+        <?php if ($pag > 1): ?><a class="btn btn-sm" href="<?= e($url(['pag' => $pag - 1])) ?>">← Anteriores</a><?php endif; ?>
+        <span class="ayuda">Página <?= $pag ?> de <?= $paginas ?></span>
+        <?php if ($pag < $paginas): ?><a class="btn btn-sm" href="<?= e($url(['pag' => $pag + 1])) ?>">Siguientes →</a><?php endif; ?>
+      </div>
+    <?php endif; ?>
+  <?php endif; ?>
+  <p class="ayuda">Completos: el cliente envió el formulario. Incompletos: dejó sus datos en un paso pero no terminó (vale la pena llamarle).
+    "Llegaron por QR": el cliente entró con el QR de un asesor en los últimos 30 días.</p>
+  <?php pie();
   exit;
 }
 
@@ -300,14 +546,15 @@ cabecera('Asesores', true, $csrf); ?>
     <tr><th>Asesor</th><th>Código</th><th class="ocultar-movil">Vende</th><th>Estado</th><th class="num">Visitas 30 d</th><th class="num">Leads 30 d / total</th><th></th></tr>
     <?php foreach ($asesores as $a): $id = (int) $a['id']; ?>
       <tr>
-        <td><strong><?= e($a['nombre']) ?></strong><br><span class="ayuda"><?= e(formatoCelular($a['celular'])) ?></span></td>
+        <td><strong><?= e($a['nombre']) ?></strong><br><span class="ayuda">WhatsApp <?= e(formatoCelular($a['celular'])) ?><?php if ($a['telefono'] !== '' && $a['telefono'] !== $a['celular']): ?><br>Llamadas <?= e(formatoCelular($a['telefono'])) ?><?php endif; ?></span></td>
         <td><code><?= e($a['codigo']) ?></code></td>
         <td class="ocultar-movil"><?= e(MARCAS[$a['marcas']] ?? $a['marcas']) ?></td>
         <td><span class="etq <?= $a['activo'] ? 'si' : 'no' ?>"><?= $a['activo'] ? 'Activo' : 'Inactivo' ?></span></td>
         <td class="num"><?= (int) ($visitas[$id] ?? 0) ?></td>
-        <td class="num"><a href="index.php?leads=<?= $id ?>"><?= (int) ($leads30[$id] ?? 0) ?> / <?= (int) ($leadsTotal[$id] ?? 0) ?></a></td>
+        <td class="num"><a href="index.php?tablero=1&amp;dias=0&amp;asesor=<?= $id ?>" title="Ver sus leads"><?= (int) ($leads30[$id] ?? 0) ?> / <?= (int) ($leadsTotal[$id] ?? 0) ?></a></td>
         <td><div class="acciones">
-          <?php if ($a['activo']): ?><a class="btn btn-sm btn-p" href="/volante?c=<?= e($a['codigo']) ?>" target="_blank" rel="noopener">Volante</a><?php endif; ?>
+          <?php if ($a['activo']): ?><a class="btn btn-sm btn-p" href="/volante?c=<?= e($a['codigo']) ?>" target="_blank" rel="noopener">Volante</a>
+            <a class="btn btn-sm btn-wa" href="<?= e(whatsappAsesor($a)) ?>" target="_blank" rel="noopener" title="Enviarle por WhatsApp su volante y cómo usarlo">WhatsApp</a><?php endif; ?>
           <a class="btn btn-sm" href="index.php?editar=<?= $id ?>">Editar</a>
           <form method="post" class="linea"><?= $csrf ?><input type="hidden" name="accion" value="alternar"><input type="hidden" name="id" value="<?= $id ?>">
             <button class="btn btn-sm"><?= $a['activo'] ? 'Desactivar' : 'Activar' ?></button></form>

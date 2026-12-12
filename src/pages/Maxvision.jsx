@@ -4,6 +4,8 @@ import { Link, Ext } from '../router';
 import { SectionHead, Checklist, Faq, PlanCard } from '../components/ui';
 import ListaPlanes from '../components/ListaPlanes';
 import FormMaxvision from '../components/FormMaxvision';
+import AvisoContrato from '../components/AvisoContrato';
+import BannerContrato from '../components/BannerContrato';
 import { whatsappUrl, AREAS, TELEFONOS, LINKS } from '../data/site';
 import {
   PLANES_MAXICOM,
@@ -114,6 +116,8 @@ export default function Maxvision() {
 
   return (
     <>
+      <AvisoContrato marca="maxvision" />
+
       {/* HERO MAXVISION */}
       <section className="page-hero page-hero--foto page-hero--alto mx">
         <img {...imgResp('/img/maxvision-familia.webp', 'portada')} alt="" className="page-hero-foto" width={1024} height={372} fetchpriority="high" decoding="async" />
@@ -184,6 +188,11 @@ export default function Maxvision() {
                 />
               </div>
             )}
+          </div>
+
+          {/* Cambio de regulador (IFT a CRT): todos los clientes actualizan contrato */}
+          <div className="mt-3">
+            <BannerContrato marca="maxvision" />
           </div>
         </div>
       </section>

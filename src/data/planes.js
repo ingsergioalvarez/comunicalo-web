@@ -18,6 +18,9 @@ const IDEAL = {
   50: 'Familias con múltiples dispositivos, streaming HD simultáneo',
   100: 'Hogares hiperconectados, descargas pesadas y gaming sin lag',
   200: 'Máxima capacidad para casas con muchos usuarios y 4K',
+  150: 'Familias conectadas: streaming HD, clases y home office a la vez',
+  250: 'Hogares hiperconectados, gaming y videollamadas sin cortes',
+  500: 'Máxima velocidad para muchos usuarios, 4K y descargas pesadas',
 };
 const MINUTOS = '3,000 min fijos nac. + 3,000 min celular + 500 min EUA/Canadá';
 const TELEFONIA = 'Línea telefónica fija incluida';
@@ -40,11 +43,23 @@ const planTv = (base, tvs, nombre, precio, folio) =>
     pdf: base.pdfTv,
   });
 
-// PAQ D — Tizayuca y Tecámac
+// PAQ D — Tizayuca y Tecámac (tarifa anterior: ya no se vende, se conserva para clientes con ese contrato)
 export const PLANES_COMUNICALO_PAQD = [
   plan('paq-d-30', 'PAQ D-30', 30, 350, 1457569, { subida: 6, pdf: doc('tarifas/paq-d-30.pdf'), telefonia: MINUTOS }),
   plan('paq-d-50', 'PAQ D-50', 50, 500, 1457585, { subida: 10, pdf: doc('tarifas/paq-d-50.pdf'), telefonia: MINUTOS }),
   plan('paq-d-100', 'PAQ D-100', 100, 800, 1457597, { subida: 20, pdf: doc('tarifas/paq-d-100.pdf'), telefonia: MINUTOS }),
+];
+
+// NUEVAS VELOCIDADES — PAQ 150/250/500 (internet + telefonía, sin TV): Tizayuca (todas las colonias,
+// incl. Fracc. Villa Magna) y Tecámac. Los TV 150/250/500 aplican solo en Tizayuca (Villa Magna).
+// Tarifas registradas ante la Comisión Reguladora de Telecomunicaciones (CRT), que sustituyó al IFT.
+// Requieren nuevo contrato; los clientes actuales las solicitan desde su portal (LINKS.portalClientes).
+// El folio de inscripción viene vacío en las fichas: cuando la CRT lo asigne, ponerlo en `folio`.
+const NUEVA = { nuevo: true, regulador: 'CRT', instalacion: 350, telefonia: MINUTOS };
+export const PLANES_COMUNICALO_PAQ_NUEVAS = [
+  plan('paq-150', 'PAQ 150', 150, 350, '', { ...NUEVA, subida: 75, pdf: doc('tarifas/paq-150.pdf') }),
+  plan('paq-250', 'PAQ 250', 250, 500, '', { ...NUEVA, subida: 125, pdf: doc('tarifas/paq-250.pdf') }),
+  plan('paq-500', 'PAQ 500', 500, 800, '', { ...NUEVA, subida: 250, pdf: doc('tarifas/paq-500.pdf') }),
 ];
 
 // Serie L — Tolcayuca y Zumpango
@@ -76,6 +91,21 @@ export const PLANES_COMUNICALO_TV_D = [
   planTv(D100, 1, 'TV D-100', 900, 1375136), planTv(D100, 2, 'TV D-100 2 TV', 920, 1375136), planTv(D100, 3, 'TV D-100 3 TV', 950, 1375136),
 ];
 
+// TV 150 / 250 / 500 — Fracc. Villa Magna (Tizayuca), nuevas velocidades CRT.
+// Precio base con 1 TV; cada televisión adicional cuesta $100 al mes (máximo 3).
+const TV_NUEVA = [
+  ['tv-150', 'TV 150', 150, 75, 450, 82],
+  ['tv-250', 'TV 250', 250, 125, 600, 82],
+  ['tv-500', 'TV 500', 500, 250, 900, 82],
+];
+export const PLANES_COMUNICALO_TV_TIZAYUCA = TV_NUEVA.flatMap(([id, nombre, bajada, subida, precio, canales]) => {
+  const base = plan(id, nombre, bajada, precio, '', { ...NUEVA, subida, canales, pdfTv: doc(`tarifas/${id}.pdf`) });
+  return [1, 2, 3].map((tvs) => ({
+    ...planTv(base, tvs, tvs === 1 ? nombre : `${nombre} ${tvs} TV`, precio + 100 * (tvs - 1), ''),
+    ...NUEVA, subida,
+  }));
+});
+
 // TV Nopaltepec
 const [AG, PO, DI] = PLANES_COMUNICALO_NOPALTEPEC;
 export const PLANES_COMUNICALO_TV_NOPALTEPEC = [
@@ -86,10 +116,10 @@ export const PLANES_COMUNICALO_TV_NOPALTEPEC = [
 
 // Opciones del selector "¿Dónde vives?" en /hogar. Tizayuca se divide porque la TV solo llega a Villa Magna.
 export const ZONAS_HOGAR = [
-  { id: 'tizayuca-villa-magna', nombre: 'Tizayuca — Fracc. Villa Magna', estado: 'Hidalgo', planes: PLANES_COMUNICALO_PAQD, planesTv: PLANES_COMUNICALO_TV_D },
-  { id: 'tizayuca', nombre: 'Tizayuca — otras colonias', estado: 'Hidalgo', planes: PLANES_COMUNICALO_PAQD },
+  { id: 'tizayuca', nombre: 'Tizayuca', estado: 'Hidalgo', planes: PLANES_COMUNICALO_PAQ_NUEVAS, nuevasVelocidades: true },
+  { id: 'tizayuca-villa-magna', nombre: 'Tizayuca (Fracc. Villa Magna)', estado: 'Hidalgo', planes: PLANES_COMUNICALO_PAQ_NUEVAS, planesTv: PLANES_COMUNICALO_TV_TIZAYUCA, nuevasVelocidades: true },
   { id: 'tolcayuca', nombre: 'Tolcayuca', estado: 'Hidalgo', planes: PLANES_COMUNICALO_L },
-  { id: 'tecamac', nombre: 'Tecámac', estado: 'Estado de México', planes: PLANES_COMUNICALO_PAQD },
+  { id: 'tecamac', nombre: 'Tecámac', estado: 'Estado de México', planes: PLANES_COMUNICALO_PAQ_NUEVAS, nuevasVelocidades: true },
   { id: 'zumpango', nombre: 'Zumpango', estado: 'Estado de México', planes: PLANES_COMUNICALO_L },
   { id: 'coacalco', nombre: 'Coacalco de Berriozábal', estado: 'Estado de México', planes: PLANES_COMUNICALO_MET },
   { id: 'tlalnepantla', nombre: 'Tlalnepantla de Baz', estado: 'Estado de México', planes: PLANES_COMUNICALO_MET },
@@ -100,10 +130,12 @@ export const ZONAS_HOGAR = [
 export const PRECIO_DESDE_HOGAR = Math.min(...ZONAS_HOGAR.flatMap((z) => z.planes.map((p) => p.precio)));
 
 // Planes que se dibujan difuminados antes de elegir zona (los más vendidos).
-export const PLANES_HOGAR_DEFAULT = PLANES_COMUNICALO_PAQD;
+export const PLANES_HOGAR_DEFAULT = PLANES_COMUNICALO_PAQ_NUEVAS;
 
 // Todas las tarifas Comunícalo Hogar (Centro de transparencia)
 export const TARIFAS_COMUNICALO_HOGAR = [
+  ...PLANES_COMUNICALO_PAQ_NUEVAS,
+  ...PLANES_COMUNICALO_TV_TIZAYUCA,
   ...PLANES_COMUNICALO_PAQD,
   ...PLANES_COMUNICALO_L,
   ...PLANES_COMUNICALO_MET,
@@ -237,6 +269,36 @@ export const BARRA_CANALES = {
   'Infantiles': ['Disney Channel', 'Disney Junior', 'Nickelodeon', 'Nick Jr.', 'Cartoon Network', 'Cartoonito'],
   'Noticias': ['Milenio TV', 'Excélsior TV', 'Telefórmula', 'Foro TV', 'ADN 40'],
   'Música y estilo de vida': ['Banda Max', 'Telehit', 'Telehit Música', 'MTV', 'MTV 00s', 'Beat Box', 'Glitz', 'Travel & Living', 'Discovery Home & Health', 'Investigation Discovery', 'Unicable', 'TVC'],
+};
+
+// Barra de canales de las nuevas tarifas TV 150/250/500 (Fracc. Villa Magna, Tizayuca): [canal, nombre].
+// Fuente: tabla de canales de las fichas registradas ante la CRT (82 canales).
+export const BARRA_CANALES_TIZAYUCA = {
+  'Abiertos y locales': [
+    [2, 'Azteca 1'], [3, 'Las Estrellas'], [4, 'Imagen TV'], [5, 'Foro TV'], [6, 'Canal 5'], [7, 'Milenio TV'],
+    [8, 'Azteca 7'], [9, 'Heraldo TV'], [10, 'Nu9ve'], [11, 'Canal 11'], [12, 'Hidalgo TV'], [13, 'Una Voz'],
+    [14, 'TV UNAM'], [15, 'Canal 22'], [16, 'Mexiquense TV'], [17, 'ADN 40'], [18, 'Canal del Congreso'],
+    [19, 'Senado'], [20, 'Diputados'], [22, 'Excélsior TV'], [23, 'AMX Noticias'], [26, 'CV Shopping'],
+    [27, 'CGTN'], [28, 'A+'], [29, 'Free TV'], [30, 'Unife'], [32, 'Ingenio TV'], [39, 'Multimedios'],
+    [46, 'Once Niños'], [66, 'Nuestro Cine'],
+  ],
+  'Entretenimiento': [
+    [24, 'Telefórmula'], [25, 'Megacanal'], [33, 'Comedy Central'], [34, 'Distrito Comedia'], [35, 'TLNovelas'],
+    [36, 'Unicable'], [37, 'Antena 3'], [38, 'Multimedios MTY'], [40, 'Travel & Living Channel'],
+    [41, 'Discovery Home & Health'], [42, 'Investigación Discovery'], [85, 'Nat Geo'],
+  ],
+  'Cine y series': [
+    [52, 'TNT Sudamérica'], [54, 'Space Sudamérica'], [55, 'TNT'], [56, 'A3 Cine'], [57, 'Space'], [58, 'Pánico'],
+    [59, 'De Película'], [60, 'Cine Mexicano'], [61, 'Golden'], [62, 'Edge'], [63, 'Platino'], [64, 'Platino 2'],
+    [75, 'TNT Series'], [76, 'Cinecanal'], [77, 'Star Channel'], [78, 'FX'], [79, 'AMC'],
+  ],
+  'Deportes': [
+    [67, 'TVC Deportes'], [68, 'TUDN'], [69, 'ESPN 2'], [70, 'ESPN'], [71, 'Fox Sports'], [72, 'Fox Sports 2'],
+    [73, 'Fox Sports 3'], [74, 'Fox Sports Premium'],
+  ],
+  'Infantiles': [[47, 'Betme'], [48, 'Disney Channel'], [49, 'Disney Junior'], [50, 'Nickelodeon'], [51, 'Nick Jr.'], [53, 'Baby TV']],
+  'Música': [[88, 'Tele Ritmo'], [89, 'Banda Max'], [90, 'Telehit Música'], [91, 'Telehit'], [92, 'MTV'], [94, 'Beat Box']],
+  'Religiosos': [[43, 'Enlace TBN'], [44, 'Enlace Juvenil'], [45, 'María Visión']],
 };
 
 export const formatoPrecio = (n) => `$${Number(n).toLocaleString('es-MX')}`;

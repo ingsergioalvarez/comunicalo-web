@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { ArrowRight, Phone, Tv, Wifi, FileText, CreditCard, MapPin, MessageCircle, CheckCircle2, ShieldCheck, ExternalLink } from 'lucide-react';
+import { ArrowRight, Phone, Tv, Wifi, Zap, FileText, CreditCard, MapPin, MessageCircle, CheckCircle2, ShieldCheck, ExternalLink } from 'lucide-react';
 import { Link, Ext, useRouter } from '../router';
 import { SectionHead, Checklist, Faq, Foto } from '../components/ui';
 import { BannerCotizar, urlCotizar } from '../components/Cotiza';
 import ListaPlanes from '../components/ListaPlanes';
+import AvisoContrato from '../components/AvisoContrato';
+import BannerContrato from '../components/BannerContrato';
 import CarruselAvisos from '../components/CarruselAvisos';
 import { TELEFONOS, LINKS, AREAS, WHATSAPP_BOT_HOGAR, whatsappUrl } from '../data/site';
 import { COMUNICADOS, SLIDES_CHATBOT } from '../data/comunicados';
@@ -13,13 +15,15 @@ import {
   PLANES_HOGAR_DEFAULT,
   PRECIO_DESDE_HOGAR,
   BARRA_CANALES,
+  BARRA_CANALES_TIZAYUCA,
   formatoPrecio
 } from '../data/planes';
 import { FAQ_GENERAL } from '../data/comercial';
 import { imgResp } from '../imagenes';
 
-function BarraCanalesVillaMagna() {
-  const categorias = Object.keys(BARRA_CANALES);
+// barra: { categoría: [nombre] } o { categoría: [[canal, nombre]] } (con número de canal)
+function BarraCanalesVillaMagna({ barra = BARRA_CANALES, canales = '79 canales', regulador = 'IFT', pdf = doc('barra-canales-tizayuca.pdf') }) {
+  const categorias = Object.keys(barra);
   const [cat, setCat] = useState(categorias[0]);
   return (
     <div className="card" style={{ border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)' }}>
@@ -27,7 +31,7 @@ function BarraCanalesVillaMagna() {
         <span className="badge badge-accent" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px' }}>
           <Tv size={15} /> Canales en Fracc. Villa Magna (Tizayuca)
         </span>
-        <span className="small muted">79 canales con señal digital de alta definición</span>
+        <span className="small muted">{canales} con señal digital de alta definición</span>
       </div>
       <div className="chips mb-3" role="tablist" aria-label="Categorías de canales">
         {categorias.map((c) => (
@@ -45,43 +49,35 @@ function BarraCanalesVillaMagna() {
         ))}
       </div>
       <ul className="tv-list">
-        {BARRA_CANALES[cat].map((c) => (
-          <li key={c}>{c}</li>
+        {barra[cat].map((c) => (Array.isArray(c)
+          ? <li key={c[0]}><span className="tv-num">{c[0]}</span> {c[1]}</li>
+          : <li key={c}>{c}</li>
         ))}
       </ul>
       <p className="xs muted mt-3">
-        Programación registrada ante el IFT y sujeta a cambios por el programador. <a className="link" href={doc('barra-canales-tizayuca.pdf')} target="_blank" rel="noopener">Ver barra completa oficial (PDF)</a>
+        Programación registrada ante la {regulador === 'CRT' ? 'CRT' : 'IFT'} y sujeta a cambios por el programador. <a className="link" href={pdf} target="_blank" rel="noopener">Ver barra completa oficial (PDF)</a>
       </p>
     </div>
   );
 }
 
-// Panel destacado para elegir municipio: es el primer paso para ver el precio.
-function SelectorZona({ zonaId, onChange }) {
+// Tarjeta para elegir municipio o fraccionamiento: se usa sobre los paquetes (sin zona elegida) y en el
+// cuadro flotante "Cambiar municipio".
+const nombreTv = (z) => z.nombre.replace(/^Tizayuca \((.*)\)$/, '$1');
+
+function ZonaCard({ idSelect, paso, titulo, zonaId, onChange, visible = true, id }) {
   const estados = [...new Set(ZONAS_HOGAR.map((z) => z.estado))];
-  const zona = ZONAS_HOGAR.find((z) => z.id === zonaId);
   return (
-    <div className={`zona-picker${zona ? ' is-set' : ''}`}>
-      <span className="zona-picker-icon">
-        {zona ? <CheckCircle2 size={24} aria-hidden="true" /> : <MapPin size={24} aria-hidden="true" />}
-      </span>
-      <div className="zona-picker-body">
-        <label htmlFor="zona-hogar" className="zona-picker-label">
-          {zona ? 'Tu municipio' : 'Paso 1 · ¿En qué municipio vives?'}
-        </label>
-        <p className="zona-picker-status" aria-live="polite">
-          {zona ? (
-            <>Precios para <strong>{zona.nombre}</strong>, {zona.estado}.{zona.planesTv ? ' Aquí también tenemos televisión.' : ''}</>
-          ) : zonaId === 'otra' ? (
-            <>Escríbenos y te confirmamos cobertura y precio.{' '}
-              <a className="link" target="_blank" rel="noopener noreferrer" href={whatsappUrl('Hola Comunícalo, mi municipio no aparece en la lista. Vivo en...', AREAS.ventasHogar.wa)}>Consultar por WhatsApp</a>
-            </>
-          ) : (
-            'Elígelo para ver el precio que te corresponde.'
-          )}
-        </p>
+    <div className={`zona-gate-card${visible ? ' is-visible' : ''}`} id={id} style={{ scrollMarginTop: 140 }}>
+      <div className="zona-gate-head">
+        <span className="zona-gate-icon"><MapPin size={20} aria-hidden="true" /></span>
+        <div>
+          <p className="zona-gate-step">{paso}</p>
+          <p className="zona-gate-title">{titulo}</p>
+        </div>
       </div>
-      <select id="zona-hogar" className="select zona-picker-select" style={{ scrollMarginTop: 140 }} value={zonaId} onChange={(e) => onChange(e.target.value)}>
+      <label htmlFor={idSelect} className="sr-only">Municipio o fraccionamiento</label>
+      <select id={idSelect} className="select" value={zonaId} onChange={(e) => onChange(e.target.value)}>
         <option value="">Selecciona tu municipio</option>
         {estados.map((e) => (
           <optgroup key={e} label={e}>
@@ -92,6 +88,12 @@ function SelectorZona({ zonaId, onChange }) {
         ))}
         <option value="otra">Mi municipio no aparece</option>
       </select>
+      <p className="zona-gate-tv"><Tv size={15} aria-hidden="true" /> Paquetes con televisión en {ZONAS_HOGAR.filter((z) => z.planesTv).map(nombreTv).join(' y ')}</p>
+      {zonaId === 'otra' && (
+        <a className="btn btn-wa btn-sm btn-block" target="_blank" rel="noopener noreferrer" href={whatsappUrl('Hola Comunícalo, mi municipio no aparece en la lista. Vivo en...', AREAS.ventasHogar.wa)}>
+          <MessageCircle size={16} /> Consultar cobertura por WhatsApp
+        </a>
+      )}
     </div>
   );
 }
@@ -100,7 +102,6 @@ function SelectorZona({ zonaId, onChange }) {
 function ZonaGate({ zonaId, onChange }) {
   const ref = useRef(null);
   const [visible, setVisible] = useState(false);
-  const estados = [...new Set(ZONAS_HOGAR.map((z) => z.estado))];
 
   useEffect(() => {
     const el = ref.current;
@@ -112,34 +113,29 @@ function ZonaGate({ zonaId, onChange }) {
 
   return (
     <div className="zona-gate" ref={ref}>
-      <div className={`zona-gate-card${visible ? ' is-visible' : ''}`}>
-        <div className="zona-gate-head">
-          <span className="zona-gate-icon"><MapPin size={20} aria-hidden="true" /></span>
-          <div>
-            <p className="zona-gate-step">Paso 1</p>
-            <p className="zona-gate-title">Elige tu municipio para ver tu precio</p>
-          </div>
-        </div>
-        <label htmlFor="zona-gate-select" className="sr-only">Municipio</label>
-        <select id="zona-gate-select" className="select" value={zonaId} onChange={(e) => onChange(e.target.value)}>
-          <option value="">Selecciona tu municipio</option>
-          {estados.map((e) => (
-            <optgroup key={e} label={e}>
-              {ZONAS_HOGAR.filter((z) => z.estado === e).map((z) => (
-                <option key={z.id} value={z.id}>{z.nombre}{z.planesTv ? ' · Internet + TV' : ''}</option>
-              ))}
-            </optgroup>
-          ))}
-          <option value="otra">Mi municipio no aparece</option>
-        </select>
-        <p className="zona-gate-tv"><Tv size={15} aria-hidden="true" /> Paquetes con televisión en {ZONAS_HOGAR.filter((z) => z.planesTv).map((z) => z.nombre.replace(/^.*— /, '')).join(' y ')}</p>
-        {zonaId === 'otra' && (
-          <a className="btn btn-wa btn-sm btn-block" target="_blank" rel="noopener noreferrer" href={whatsappUrl('Hola Comunícalo, mi municipio no aparece en la lista. Vivo en...', AREAS.ventasHogar.wa)}>
-            <MessageCircle size={16} /> Consultar cobertura por WhatsApp
-          </a>
-        )}
-      </div>
+      <ZonaCard id="zona-hogar" idSelect="zona-gate-select" paso="Paso 1" titulo="Elige tu municipio para ver tu precio" zonaId={zonaId} onChange={onChange} visible={visible} />
     </div>
+  );
+}
+
+// Cuadro flotante para cambiar de municipio o fraccionamiento cuando ya se eligió uno.
+function ZonaDialogo({ abierto, onCerrar, zonaId, onChange }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (abierto && !d.open) d.showModal?.();
+    if (!abierto && d.open) d.close();
+  }, [abierto]);
+  const elegir = (id) => { onChange(id); if (id && id !== 'otra') onCerrar(); };
+  return (
+    <dialog
+      ref={ref} className="zona-dialogo" aria-label="Cambiar municipio"
+      onClose={onCerrar}
+      onClick={(e) => { if (e.target === e.currentTarget) onCerrar(); }}
+    >
+      <ZonaCard idSelect="zona-dialogo-select" paso="Tu zona" titulo="Elige otro municipio o fraccionamiento" zonaId={zonaId} onChange={elegir} />
+    </dialog>
   );
 }
 
@@ -177,6 +173,7 @@ export default function Hogar() {
   const [zonaId, setZonaId] = useState('');
   const [conTv, setConTv] = useState(false);
   const [tvs, setTvs] = useState(1);
+  const [cambiando, setCambiando] = useState(false);
   const { search, navigate } = useRouter();
   const zona = ZONAS_HOGAR.find((z) => z.id === zonaId);
   const elegirZona = (id) => {
@@ -206,9 +203,11 @@ export default function Hogar() {
 
   return (
     <>
+      <AvisoContrato onVerPlanes={() => document.getElementById('nuevas-velocidades')?.scrollIntoView({ behavior: 'smooth', block: 'center' })} />
+
       {/* HERO COMUNÍCALO HOGAR */}
-      <section className="page-hero page-hero--foto page-hero--alto">
-        <img {...imgResp('/img/hogar-familia.webp', 'portada')} alt="" className="page-hero-foto" width={1600} height={567} fetchpriority="high" decoding="async" />
+      <section className="page-hero page-hero--foto page-hero--entera page-hero--alto">
+        <img {...imgResp('/img/hogar-velocidad.webp', 'portada')} alt="" className="page-hero-foto" width={1600} height={567} fetchpriority="high" decoding="async" />
         <div className="container">
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,0.08)', padding: '6px 14px', borderRadius: 999, marginBottom: 12 }}>
             <Wifi size={16} className="hl" />
@@ -217,24 +216,14 @@ export default function Hogar() {
             </span>
           </div>
           <h1 className="h1 mt-1">
-            Internet de fibra óptica para tu hogar desde <span className="hl">{formatoPrecio(PRECIO_DESDE_HOGAR)}</span> al mes
+            Internet de fibra óptica <span className="hl">hasta 500 Megas</span> para tu hogar
           </h1>
+          <p className="hero-precio">
+            <strong>{PLANES_HOGAR_DEFAULT[0].bajada} Megas desde {formatoPrecio(PLANES_HOGAR_DEFAULT[0].precio)} al mes</strong> · Tizayuca y Tecámac
+          </p>
           <p className="lead">
             Conexión rápida, estable y sin plazos forzosos para navegar, estudiar y trabajar. Red propia con soporte técnico en tu zona.
           </p>
-
-          {/* BADGE DE COBERTURA EN HERO */}
-          <div style={{ marginTop: '1.25rem', display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-            <span className="small muted" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <MapPin size={16} className="hl" /> Cobertura directa en:
-            </span>
-            <span className="chip" style={{ background: 'rgba(255,255,255,0.12)', color: '#fff', cursor: 'default' }}>
-              Hidalgo: Tizayuca y Tolcayuca
-            </span>
-            <span className="chip" style={{ background: 'rgba(255,255,255,0.12)', color: '#fff', cursor: 'default' }}>
-              Edo. Méx.: Tecámac, Zumpango, Coacalco, Tlalnepantla y Nopaltepec
-            </span>
-          </div>
 
           <div className="btn-row mt-3">
             <a href="#planes" className="btn btn-accent btn-lg">Ver planes Comunícalo <ArrowRight size={18} /></a>
@@ -255,7 +244,19 @@ export default function Hogar() {
           </SectionHead>
 
           <div className="mb-3">
-            <SelectorZona zonaId={zonaId} onChange={elegirZona} />
+            {zona && (
+              <div className="zona-actual">
+                <span className="zona-actual-txt">
+                  <MapPin size={18} aria-hidden="true" />
+                  <span>
+                    Precios para <strong>{zona.nombre}</strong>, {zona.estado}.{zona.planesTv ? ' Aquí también tenemos televisión.' : ''}
+                  </span>
+                </span>
+                <button type="button" className="btn btn-outline btn-sm" onClick={() => setCambiando(true)}>
+                  Cambiar municipio
+                </button>
+              </div>
+            )}
           </div>
 
           {zona?.planesTv && (
@@ -263,6 +264,8 @@ export default function Hogar() {
               <SelectorTv conTv={conTv} setConTv={setConTv} tvs={tvs} setTvs={setTvs} />
             </div>
           )}
+
+          <ZonaDialogo abierto={cambiando} onCerrar={() => setCambiando(false)} zonaId={zonaId} onChange={elegirZona} />
 
           <div className={`plans-gate${zona ? '' : ' is-locked'}`}>
             <div className="plans-gate-content" inert={zona ? undefined : ''} aria-hidden={zona ? undefined : true}>
@@ -274,9 +277,21 @@ export default function Hogar() {
           {/* Con un municipio con TV elegido se muestra la barra de canales */}
           {zona?.planesTv && (
             <div className="mt-3">
-              <BarraCanalesVillaMagna />
+              {zona.nuevasVelocidades
+                ? <BarraCanalesVillaMagna
+                    barra={BARRA_CANALES_TIZAYUCA}
+                    canales={`${Object.values(BARRA_CANALES_TIZAYUCA).flat().length} canales`}
+                    regulador="CRT"
+                    pdf={doc('tarifas/tv-150.pdf')}
+                  />
+                : <BarraCanalesVillaMagna />}
             </div>
           )}
+
+          {/* Nuevo contrato CRT: aplica a todos los clientes, en cualquier zona */}
+          <div className="mt-3">
+            <BannerContrato marca="comunicalo" />
+          </div>
 
           <div className="alert mt-3" style={{ background: 'var(--surface)' }}>
             <strong>¿Qué incluye cada paquete?</strong> Módem WiFi de alta potencia en comodato y línea telefónica fija. Prepago con recargas cada 30 días, sin plazo forzoso.
@@ -381,6 +396,7 @@ export default function Hogar() {
         <div className="container">
           <BannerCotizar
             para="hogar"
+            imagen="/img/hogar/contratacion.webp"
             eyebrow="Contratación rápida"
             titulo="Te confirmamos cobertura en tu domicilio"
             texto="Elige tu paquete, déjanos tu dirección y agendamos la instalación con nuestra cuadrilla."
@@ -413,12 +429,20 @@ export default function Hogar() {
                 r: 'En la red de Comunícalo, la televisión se ofrece en el Fraccionamiento Villa Magna (Tizayuca, Hidalgo) y en Nopaltepec (Estado de México), con paquetes para 1, 2 o 3 televisores. En el resto de zonas ofrecemos internet de alta velocidad y telefonía fija.'
               },
               {
+                p: 'Ya soy cliente, ¿tengo que actualizar mi contrato?',
+                r: 'Sí. La Comisión Reguladora de Telecomunicaciones (CRT) asumió las funciones del antiguo IFT, que dejó de existir. Por cumplimiento regulatorio, todos nuestros clientes, en todos los fraccionamientos, deben actualizar su contrato. Tu renta mensual no cambia. Hazlo en tu portal de clientes (comunicalodemexico.com.mx:10443/portal).'
+              },
+              {
+                p: '¿Mi servicio puede subir de velocidad con el nuevo contrato?',
+                r: 'Estamos trabajando para mejorar el servicio de todos nuestros clientes. En tu portal puedes validar si ya eres candidato a las nuevas velocidades; para acceder a ellas y a los beneficios que vienen, es necesario haber actualizado tu contrato.'
+              },
+              {
                 p: '¿Los paquetes de Internet + Teléfono tienen plazo forzoso?',
                 r: 'No. Los paquetes de Internet + Teléfono son bajo modalidad de prepago con recargas cada 30 días, lo que te da total libertad y control de tu presupuesto.'
               },
               {
                 p: '¿Qué incluye la línea telefónica fija?',
-                r: 'Todos los paquetes incluyen línea telefónica fija. En los paquetes PAQ D y L incluye 3,000 minutos a números fijos nacionales, 3,000 minutos a celulares de México y 500 minutos a Estados Unidos y Canadá. Los minutos de cada paquete vienen en su ficha registrada ante el IFT.'
+                r: 'Todos los paquetes incluyen línea telefónica fija. En los paquetes PAQ 150, 250 y 500, PAQ D y L incluye 3,000 minutos a números fijos nacionales, 3,000 minutos a celulares de México y 500 minutos a Estados Unidos y Canadá. Los minutos de cada paquete vienen en su ficha registrada ante el IFT.'
               },
               {
                 p: '¿Cuánto tiempo tarda la instalación?',

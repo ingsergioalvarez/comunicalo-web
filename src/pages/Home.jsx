@@ -26,12 +26,12 @@ const SEGMENTOS = {
     tab: 'Hogar',
     icon: HomeIcon,
     eyebrow: 'Internet residencial · Red propia Comunícalo',
-    titulo: <>Internet de alta velocidad en casa <span className="hl">desde $350</span> al mes</>,
-    texto: 'Planes residenciales con fibra óptica y telefonía fija para navegar, estudiar y trabajar. Cobertura en Hidalgo y Estado de México.',
-    puntos: ['Planes desde $350/mes con módem WiFi incluido', 'Paquetes PAQ D con telefonía fija ilimitada', 'Servicio técnico local y atención cercana'],
+    titulo: <>Internet de fibra óptica <span className="hl">hasta 500 Megas</span> para tu casa</>,
+    texto: 'Nuevas velocidades en Tizayuca y Tecámac, con fibra óptica y telefonía fija para navegar, estudiar y trabajar. Cobertura en Hidalgo y Estado de México.',
+    puntos: ['150 Megas desde $350 al mes en Tizayuca y Tecámac', 'Módem WiFi y telefonía fija con minutos incluidos', 'Servicio técnico local y atención cercana'],
     cta: { to: '/hogar', label: 'Ver planes para el hogar' },
     tel: TELEFONOS.hogar,
-    fondo: '/img/hogar-familia.webp',
+    fondo: '/img/hogar-velocidad.webp',
   },
   evento: {
     tab: 'Eventos',
@@ -49,7 +49,7 @@ const SEGMENTOS = {
 // Carrete de soluciones: avanza solo y se repite sin fin
 const SOLUCIONES = [
   { to: '/empresas#internet-dedicado', icon: 'zap', tag: 'Empresas', img: '/img/empresas/internet-dedicado.webp', titulo: 'Internet dedicado', texto: 'Fibra óptica simétrica 1:1 con IP fija para tu empresa.' },
-  { to: '/hogar', icon: 'home', tag: 'Hogar', img: '/img/hogar-familia.webp', titulo: 'Internet para el hogar', texto: 'Internet de fibra óptica para tu casa desde $350 al mes.' },
+  { to: '/hogar', icon: 'home', tag: 'Hogar', img: '/img/hogar-velocidad.webp', pos: '96% center', titulo: 'Internet para el hogar', texto: 'Fibra óptica hasta 500 Megas. 150 Megas desde $350 al mes.' },
   { to: '/eventos', icon: 'calendar', tag: 'Eventos', img: '/img/empresas/internet-eventos.webp', titulo: 'Internet para eventos', texto: 'WiFi de alta densidad e ingenieros en sitio.' },
   { to: '/empresas#telefonia-ip', icon: 'phone', tag: 'Empresas', img: '/img/empresas/telefonia-ip.webp', titulo: 'Telefonía IP', texto: 'Conmutador en la nube y ahorro en llamadas.' },
   { to: '/empresas#lan-to-lan', icon: 'share', tag: 'Empresas', img: '/img/empresas/lan-to-lan.webp', titulo: 'LAN to LAN y VPN', texto: 'Conecta tus sucursales en una red privada.' },
@@ -138,7 +138,7 @@ function CarreteSoluciones() {
 function TileSolucion({ x, tab }) {
   return (
     <Link to={x.to} tabIndex={tab} className="sol-tile">
-      <img {...imgResp(x.img, 'tarjeta')} alt="" className="sol-tile-img" loading="lazy" decoding="async" />
+      <img {...imgResp(x.img, 'tarjeta')} alt="" className="sol-tile-img" style={x.pos ? { objectPosition: x.pos } : undefined} loading="lazy" decoding="async" />
       <span className="sol-tile-tag">{x.tag}</span>
       <div className="sol-tile-body">
         <span className="sol-tile-icon"><Icon name={x.icon} size={20} /></span>
