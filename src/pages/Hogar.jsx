@@ -219,7 +219,7 @@ export default function Hogar() {
             Internet de fibra óptica <span className="hl">hasta 500 Megas</span> para tu hogar
           </h1>
           <p className="hero-precio">
-            <strong>{PLANES_HOGAR_DEFAULT[0].bajada} Megas desde {formatoPrecio(PLANES_HOGAR_DEFAULT[0].precio)} al mes</strong> · Tizayuca y Tecámac
+            <strong>{PLANES_HOGAR_DEFAULT[0].bajada} Megas desde {formatoPrecio(PLANES_HOGAR_DEFAULT[0].precio)} al mes</strong> · Tizayuca
           </p>
           <p className="lead">
             Conexión rápida, estable y sin plazos forzosos para navegar, estudiar y trabajar. Red propia con soporte técnico en tu zona.

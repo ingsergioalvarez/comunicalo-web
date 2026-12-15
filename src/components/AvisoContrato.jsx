@@ -5,7 +5,7 @@ import { imgResp } from '../imagenes';
 
 // Pop-up de /hogar: invita a TODOS los clientes (todos los fraccionamientos) a firmar su nuevo contrato
 // en el portal. Contexto: las funciones del IFT pasaron a la CRT y los contratos anteriores se dieron de baja.
-// La renta no cambia; en Tizayuca y Tecámac además suben las velocidades (PAQ/TV 150-250-500).
+// La renta no cambia; en Tizayuca además suben las velocidades (PAQ/TV 150-250-500).
 // Sale cada vez que se entra a /hogar (también al volver desde otra página). Si lo cierran,
 // el mismo mensaje queda en el carrusel de "Clientes Hogar" (COMUNICADOS en data/comunicados.js).
 

@@ -43,7 +43,7 @@ const planTv = (base, tvs, nombre, precio, folio) =>
     pdf: base.pdfTv,
   });
 
-// PAQ D — Tizayuca y Tecámac (tarifa anterior: ya no se vende, se conserva para clientes con ese contrato)
+// PAQ D — Tecámac (en Tizayuca se sustituyó por las nuevas velocidades CRT; aquí sigue vigente)
 export const PLANES_COMUNICALO_PAQD = [
   plan('paq-d-30', 'PAQ D-30', 30, 350, 1457569, { subida: 6, pdf: doc('tarifas/paq-d-30.pdf'), telefonia: MINUTOS }),
   plan('paq-d-50', 'PAQ D-50', 50, 500, 1457585, { subida: 10, pdf: doc('tarifas/paq-d-50.pdf'), telefonia: MINUTOS }),
@@ -51,7 +51,7 @@ export const PLANES_COMUNICALO_PAQD = [
 ];
 
 // NUEVAS VELOCIDADES — PAQ 150/250/500 (internet + telefonía, sin TV): Tizayuca (todas las colonias,
-// incl. Fracc. Villa Magna) y Tecámac. Los TV 150/250/500 aplican solo en Tizayuca (Villa Magna).
+// incl. Fracc. Villa Magna). Los TV 150/250/500 aplican solo en Fracc. Villa Magna. Tecámac conserva PAQ D.
 // Tarifas registradas ante la Comisión Reguladora de Telecomunicaciones (CRT), que sustituyó al IFT.
 // Requieren nuevo contrato; los clientes actuales las solicitan desde su portal (LINKS.portalClientes).
 // El folio de inscripción viene vacío en las fichas: cuando la CRT lo asigne, ponerlo en `folio`.
@@ -119,7 +119,7 @@ export const ZONAS_HOGAR = [
   { id: 'tizayuca', nombre: 'Tizayuca', estado: 'Hidalgo', planes: PLANES_COMUNICALO_PAQ_NUEVAS, nuevasVelocidades: true },
   { id: 'tizayuca-villa-magna', nombre: 'Tizayuca (Fracc. Villa Magna)', estado: 'Hidalgo', planes: PLANES_COMUNICALO_PAQ_NUEVAS, planesTv: PLANES_COMUNICALO_TV_TIZAYUCA, nuevasVelocidades: true },
   { id: 'tolcayuca', nombre: 'Tolcayuca', estado: 'Hidalgo', planes: PLANES_COMUNICALO_L },
-  { id: 'tecamac', nombre: 'Tecámac', estado: 'Estado de México', planes: PLANES_COMUNICALO_PAQ_NUEVAS, nuevasVelocidades: true },
+  { id: 'tecamac', nombre: 'Tecámac', estado: 'Estado de México', planes: PLANES_COMUNICALO_PAQD },
   { id: 'zumpango', nombre: 'Zumpango', estado: 'Estado de México', planes: PLANES_COMUNICALO_L },
   { id: 'coacalco', nombre: 'Coacalco de Berriozábal', estado: 'Estado de México', planes: PLANES_COMUNICALO_MET },
   { id: 'tlalnepantla', nombre: 'Tlalnepantla de Baz', estado: 'Estado de México', planes: PLANES_COMUNICALO_MET },
