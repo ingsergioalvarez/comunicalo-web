@@ -6,6 +6,7 @@ import ListaPlanes from '../components/ListaPlanes';
 import FormMaxvision from '../components/FormMaxvision';
 import AvisoContrato from '../components/AvisoContrato';
 import BannerContrato from '../components/BannerContrato';
+import BannerPortalPagos from '../components/BannerPortalPagos';
 import { whatsappUrl, AREAS, TELEFONOS, LINKS } from '../data/site';
 import {
   PLANES_MAXICOM,
@@ -148,6 +149,10 @@ export default function Maxvision() {
                 📺 TV disponible en toda la red
               </span>
             </div>
+
+            <div className="btn-row mt-3">
+              <Ext href={LINKS.pagos} className="btn btn-accent btn-lg"><CreditCard size={18} /> Pagar mi servicio</Ext>
+            </div>
           </div>
         </div>
       </section>
@@ -194,6 +199,13 @@ export default function Maxvision() {
           <div className="mt-3">
             <BannerContrato marca="maxvision" />
           </div>
+        </div>
+      </section>
+
+      {/* PORTAL DE PAGOS EN LÍNEA (clientes MAXVISION) */}
+      <section className="section" id="pagos" style={{ paddingBlock: "clamp(20px, 4vw, 40px)" }}>
+        <div className="container">
+          <BannerPortalPagos titulo="Paga y administra tu cuenta MAXVISION" />
         </div>
       </section>
 

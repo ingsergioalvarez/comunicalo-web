@@ -430,7 +430,7 @@ export default function Hogar() {
               },
               {
                 p: 'Ya soy cliente, ¿tengo que actualizar mi contrato?',
-                r: 'Sí. La Comisión Reguladora de Telecomunicaciones (CRT) asumió las funciones del antiguo IFT, que dejó de existir. Por cumplimiento regulatorio, todos nuestros clientes, en todos los fraccionamientos, deben actualizar su contrato. Tu renta mensual no cambia. Hazlo en tu portal de clientes (comunicalodemexico.com.mx:10443/portal).'
+                r: 'Sí. La Comisión Reguladora de Telecomunicaciones (CRT) asumió las funciones del antiguo IFT, que dejó de existir. Por cumplimiento regulatorio, todos nuestros clientes, en todos los fraccionamientos, deben actualizar su contrato. Tu renta mensual no cambia. Hazlo en tu portal de clientes (portalclientes.grupocomunicalo.mx/portal).'
               },
               {
                 p: '¿Mi servicio puede subir de velocidad con el nuevo contrato?',

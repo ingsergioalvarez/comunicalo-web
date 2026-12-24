@@ -64,9 +64,9 @@ export function areaDeInteres(interes) {
 }
 
 export const LINKS = {
-  pagos: 'https://comunicalodemexico.com.mx:10443/portal/login',
+  pagos: 'https://portalclientes.grupocomunicalo.mx/portal/login',
   // Mismo portal: los clientes de Tizayuca solicitan ahí el cambio a las nuevas velocidades (nuevo contrato)
-  portalClientes: 'https://comunicalodemexico.com.mx:10443/portal/login',
+  portalClientes: 'https://portalclientes.grupocomunicalo.mx/portal/login',
   speedtest: 'https://www.speedtest.net/',
   facebook: 'https://www.facebook.com/Comun%C3%ADcalo-de-M%C3%A9xico-834196273400398/',
   twitter: 'https://twitter.com/ComunicaloMx',
