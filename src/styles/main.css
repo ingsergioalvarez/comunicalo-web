@@ -2371,3 +2371,6 @@ ul, ol.steps { list-style: none; }
   .pp-banner-foto::after { background: linear-gradient(90deg, #0B1B30 0%, transparent 45%); }
   .pp-banner-puntos { grid-template-columns: repeat(2, auto); }
 }
+
+/* Leyenda en letra chica (*) de las nuevas velocidades: la velocidad se entrega en el router */
+.aviso-velocidad { margin: 14px auto 0; max-width: 860px; font-size: .72rem; line-height: 1.5; color: var(--muted, #5B6B80); text-align: justify; }

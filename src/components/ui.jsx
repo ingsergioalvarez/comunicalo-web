@@ -195,7 +195,7 @@ export function PlanCard({ plan, tv, precioOculto, onElegir }) {
             {tv && <PlanIcon name="tv" size={13} />}
             {plan.nombre}
           </span>
-          <div className="plan-header-speed">{plan.bajada || 20} Megas</div>
+          <div className="plan-header-speed">{plan.bajada || 20} Megas{plan.nuevo ? '*' : ''}</div>
           <div className="plan-header-sub">
             {tv ? (plan.canales ? `TV (${plan.canales} canales) + Teléfono` : 'TV + Internet + Teléfono') : (plan.telefonia ? 'Internet + Telefonía Fija' : 'Internet Fijo')}
           </div>

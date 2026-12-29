@@ -57,6 +57,8 @@ export const PLANES_COMUNICALO_PAQD = [
 // El folio de inscripción viene vacío en las fichas: cuando la CRT lo asigne, ponerlo en `folio`.
 // Fecha desde la que rigen las nuevas velocidades (se muestra como aviso de vigencia en tarjetas, Hogar e Inicio).
 export const VIGENCIA_NUEVAS = '4 de enero de 2027';
+// Leyenda en letra chica para los paquetes de nuevas velocidades (igual que en el portal de clientes).
+export const AVISO_VELOCIDAD = '*La velocidad de tu paquete se entrega directamente en el router. Las pruebas de velocidad por WiFi pueden variar en cada medición por distancia, muros, interferencias, equipos conectados y la capacidad de tu dispositivo. Para ver velocidades altas por WiFi (150, 250 o 500 Mbps) se requiere un equipo con WiFi 6 (la tecnología más reciente de WiFi); dispositivos con WiFi 4 o 5 pueden mostrar menos velocidad por límites de su antena, aunque el servicio llegue completo al router.';
 const NUEVA = { nuevo: true, regulador: 'CRT', instalacion: 350, telefonia: MINUTOS, vigencia: VIGENCIA_NUEVAS };
 // Sin `pdf` a propósito: las fichas PAQ 150/250/500 recibidas incluían a Tecámac y aquí no aplican.
 // Cuando llegue el formato correcto, agregar `pdf: doc('tarifas/paq-XXX.pdf')` a cada plan.

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { MessageCircle, Mail } from 'lucide-react';
 import { whatsappUrl, mailtoUrl, AREAS } from '../data/site';
-import { ZONAS_HOGAR, formatoPrecio } from '../data/planes';
+import { ZONAS_HOGAR, AVISO_VELOCIDAD, formatoPrecio } from '../data/planes';
 import {
   Campo, ariaError, SelectEstado, CampoCoordenadas, errorCoordenadas, textoCoordenadas, errorCorreo, telefonoValido,
 } from './campos';
@@ -28,7 +28,7 @@ export function paquetesZona(zona) {
 }
 
 const descripcion = (p) => [
-  `${p.bajada} Megas`,
+  `${p.bajada} Megas${p.nuevo ? '*' : ''}`,
   p.tvs ? `TV para ${p.tvs} ${p.tvs === 1 ? 'televisor' : 'televisores'}${p.canales ? ` (${p.canales} canales)` : ''}` : null,
   'Internet + telefonía fija',
 ].filter(Boolean).join(' · ');
@@ -217,6 +217,7 @@ export default function FormHogar({ zonaInicial = '', planInicial = '', titulo =
               </label>
             </div>
           )}
+          {zona && visibles.some((p) => p.nuevo) && <p className="aviso-velocidad">{AVISO_VELOCIDAD}</p>}
           {f.zona === 'otra' && <p className="small muted">Te confirmamos si hay cobertura en tu domicilio y qué paquetes aplican.</p>}
         </fieldset>
       )}
