@@ -55,7 +55,9 @@ export const PLANES_COMUNICALO_PAQD = [
 // Tarifas registradas ante la Comisión Reguladora de Telecomunicaciones (CRT), que sustituyó al IFT.
 // Requieren nuevo contrato; los clientes actuales las solicitan desde su portal (LINKS.portalClientes).
 // El folio de inscripción viene vacío en las fichas: cuando la CRT lo asigne, ponerlo en `folio`.
-const NUEVA = { nuevo: true, regulador: 'CRT', instalacion: 350, telefonia: MINUTOS };
+// Fecha desde la que rigen las nuevas velocidades (se muestra como aviso de vigencia en tarjetas, Hogar e Inicio).
+export const VIGENCIA_NUEVAS = '4 de enero de 2027';
+const NUEVA = { nuevo: true, regulador: 'CRT', instalacion: 350, telefonia: MINUTOS, vigencia: VIGENCIA_NUEVAS };
 export const PLANES_COMUNICALO_PAQ_NUEVAS = [
   plan('paq-150', 'PAQ 150', 150, 350, '', { ...NUEVA, subida: 75, pdf: doc('tarifas/paq-150.pdf') }),
   plan('paq-250', 'PAQ 250', 250, 500, '', { ...NUEVA, subida: 125, pdf: doc('tarifas/paq-250.pdf') }),

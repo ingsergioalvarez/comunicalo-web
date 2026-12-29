@@ -27,7 +27,7 @@ const SEGMENTOS = {
     icon: HomeIcon,
     eyebrow: 'Internet residencial · Red propia Comunícalo',
     titulo: <>Internet de fibra óptica <span className="hl">hasta 500 Megas</span> para tu casa</>,
-    texto: 'Nuevas velocidades en Tizayuca y Tolcayuca, con fibra óptica y telefonía fija para navegar, estudiar y trabajar. Cobertura en Hidalgo y Estado de México.',
+    texto: 'Nuevas velocidades en Tizayuca y Tolcayuca a partir del 4 de enero de 2027, con fibra óptica y telefonía fija para navegar, estudiar y trabajar. Cobertura en Hidalgo y Estado de México.',
     puntos: ['150 Megas desde $350 al mes en Tizayuca y Tolcayuca', 'Módem WiFi y telefonía fija con minutos incluidos', 'Servicio técnico local y atención cercana'],
     cta: { to: '/hogar', label: 'Ver planes para el hogar' },
     tel: TELEFONOS.hogar,

@@ -12,6 +12,7 @@ import { COMUNICADOS, SLIDES_CHATBOT } from '../data/comunicados';
 import { doc } from '../data/documentos';
 import {
   ZONAS_HOGAR,
+  VIGENCIA_NUEVAS,
   PLANES_HOGAR_DEFAULT,
   PRECIO_DESDE_HOGAR,
   BARRA_CANALES,
@@ -219,7 +220,7 @@ export default function Hogar() {
             Internet de fibra óptica <span className="hl">hasta 500 Megas</span> para tu hogar
           </h1>
           <p className="hero-precio">
-            <strong>{PLANES_HOGAR_DEFAULT[0].bajada} Megas desde {formatoPrecio(PLANES_HOGAR_DEFAULT[0].precio)} al mes</strong> · Tizayuca y Tolcayuca
+            <strong>{PLANES_HOGAR_DEFAULT[0].bajada} Megas desde {formatoPrecio(PLANES_HOGAR_DEFAULT[0].precio)} al mes</strong> · Tizayuca y Tolcayuca · a partir del {VIGENCIA_NUEVAS}
           </p>
           <p className="lead">
             Conexión rápida, estable y sin plazos forzosos para navegar, estudiar y trabajar. Red propia con soporte técnico en tu zona.
@@ -285,6 +286,12 @@ export default function Hogar() {
                     pdf={doc('tarifas/tv-150.pdf')}
                   />
                 : <BarraCanalesVillaMagna />}
+            </div>
+          )}
+
+          {zona?.nuevasVelocidades && (
+            <div className="alert mt-3" style={{ background: 'var(--surface)' }}>
+              <strong>Nuevas velocidades vigentes a partir del {VIGENCIA_NUEVAS}.</strong> Las tarifas PAQ 150, 250 y 500 aplican desde esa fecha y requieren contrato actualizado.
             </div>
           )}
 

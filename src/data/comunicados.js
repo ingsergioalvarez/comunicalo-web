@@ -21,7 +21,7 @@ export const COMUNICADOS = [
     id: 'nuevo-contrato-crt',
     etiqueta: 'Aviso para todos nuestros clientes',
     titulo: 'Actualiza tu contrato: mismo precio, mejor servicio',
-    texto: 'El IFT dejó de existir y la CRT asumió sus funciones: por cumplimiento regulatorio, todos actualizamos contrato. Valida en tu portal si ya eres candidato a nuevas velocidades.',
+    texto: 'El IFT dejó de existir y la CRT asumió sus funciones: por cumplimiento regulatorio, todos actualizamos contrato. Valida en tu portal si ya eres candidato a nuevas velocidades, vigentes a partir del 4 de enero de 2027.',
     imagen: '/img/hogar/nuevas-velocidades.webp',
     imagenPos: '80% center',
     puntos: ['Tu renta no cambia', 'Valida tu velocidad en el portal', 'Actualízalo en línea, sin ir a sucursal'],

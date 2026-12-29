@@ -290,7 +290,7 @@ export function PlanCard({ plan, tv, precioOculto, onElegir }) {
         <p className="plan-legal-tp">
           {precioOculto ? 'Precio y folio IFT según tu fraccionamiento.' : (
             <>
-              {plan.instalacion ? `Instalación ${formatoPrecio(plan.instalacion)}. ` : ''}{plan.folio ? `Folio ${plan.regulador || 'IFT'} ${plan.folio}.` : `Tarifa registrada ante la ${plan.regulador || 'IFT'}.`}
+              {plan.vigencia ? `Vigente a partir del ${plan.vigencia}. ` : ''}{plan.instalacion ? `Instalación ${formatoPrecio(plan.instalacion)}. ` : ''}{plan.folio ? `Folio ${plan.regulador || 'IFT'} ${plan.folio}.` : `Tarifa registrada ante la ${plan.regulador || 'IFT'}.`}
               {plan.pdf && <>{' '}<a href={plan.pdf} target="_blank" rel="noopener">Ficha oficial</a></>}
             </>
           )}

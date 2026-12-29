@@ -125,7 +125,7 @@ export default function Transparencia() {
                     <td>{t.servicio}</td>
                     <td>{t.bajada ? (t.subida ? `${t.bajada} / ${t.subida} Mbps` : `${t.bajada} Mbps`) : 'N/A'}</td>
                     <td><strong>{formatoPrecio(t.precio)}</strong></td>
-                    <td>{t.folio ? <code>{t.folio}</code> : <span className="small muted">{t.regulador || 'IFT'} · en asignación</span>}{t.nuevo && <> <span className="plan-nuevo-tag">Nuevas velocidades</span></>}</td>
+                    <td>{t.folio ? <code>{t.folio}</code> : <span className="small muted">{t.regulador || 'IFT'} · en asignación</span>}{t.nuevo && <> <span className="plan-nuevo-tag" title={`Vigente a partir del ${t.vigencia}`}>Nuevas velocidades · desde {t.vigencia}</span></>}</td>
                     <td>
                       {t.pdf ? (
                         <a className="link" href={t.pdf} target="_blank" rel="noopener">
