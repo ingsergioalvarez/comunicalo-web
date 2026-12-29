@@ -43,7 +43,7 @@ const planTv = (base, tvs, nombre, precio, folio) =>
     pdf: base.pdfTv,
   });
 
-// PAQ D — Tecámac (en Tizayuca se sustituyó por las nuevas velocidades CRT; aquí sigue vigente)
+// PAQ D — Tecámac (en Tizayuca y Tolcayuca se sustituyó por las nuevas velocidades CRT; aquí sigue vigente)
 export const PLANES_COMUNICALO_PAQD = [
   plan('paq-d-30', 'PAQ D-30', 30, 350, 1457569, { subida: 6, pdf: doc('tarifas/paq-d-30.pdf'), telefonia: MINUTOS }),
   plan('paq-d-50', 'PAQ D-50', 50, 500, 1457585, { subida: 10, pdf: doc('tarifas/paq-d-50.pdf'), telefonia: MINUTOS }),
@@ -51,7 +51,7 @@ export const PLANES_COMUNICALO_PAQD = [
 ];
 
 // NUEVAS VELOCIDADES — PAQ 150/250/500 (internet + telefonía, sin TV): Tizayuca (todas las colonias,
-// incl. Fracc. Villa Magna). Los TV 150/250/500 aplican solo en Fracc. Villa Magna. Tecámac conserva PAQ D.
+// incl. Fracc. Villa Magna) y Tolcayuca. Los TV 150/250/500 aplican solo en Fracc. Villa Magna. Tecámac conserva PAQ D.
 // Tarifas registradas ante la Comisión Reguladora de Telecomunicaciones (CRT), que sustituyó al IFT.
 // Requieren nuevo contrato; los clientes actuales las solicitan desde su portal (LINKS.portalClientes).
 // El folio de inscripción viene vacío en las fichas: cuando la CRT lo asigne, ponerlo en `folio`.
@@ -62,7 +62,7 @@ export const PLANES_COMUNICALO_PAQ_NUEVAS = [
   plan('paq-500', 'PAQ 500', 500, 800, '', { ...NUEVA, subida: 250, pdf: doc('tarifas/paq-500.pdf') }),
 ];
 
-// Serie L — Tolcayuca y Zumpango
+// Serie L — Zumpango (Tolcayuca pasó a las nuevas velocidades PAQ 150/250/500)
 export const PLANES_COMUNICALO_L = [
   plan('l-30', 'L-30', 30, 400, 1376655, { subida: 6, pdf: doc('tarifas/l-30.pdf'), telefonia: MINUTOS }),
   plan('l-50', 'L-50', 50, 600, 1377627, { subida: 10, pdf: doc('tarifas/l-50.pdf'), telefonia: MINUTOS }),
@@ -118,7 +118,7 @@ export const PLANES_COMUNICALO_TV_NOPALTEPEC = [
 export const ZONAS_HOGAR = [
   { id: 'tizayuca', nombre: 'Tizayuca', estado: 'Hidalgo', planes: PLANES_COMUNICALO_PAQ_NUEVAS, nuevasVelocidades: true },
   { id: 'tizayuca-villa-magna', nombre: 'Tizayuca (Fracc. Villa Magna)', estado: 'Hidalgo', planes: PLANES_COMUNICALO_PAQ_NUEVAS, planesTv: PLANES_COMUNICALO_TV_TIZAYUCA, nuevasVelocidades: true },
-  { id: 'tolcayuca', nombre: 'Tolcayuca', estado: 'Hidalgo', planes: PLANES_COMUNICALO_L },
+  { id: 'tolcayuca', nombre: 'Tolcayuca', estado: 'Hidalgo', planes: PLANES_COMUNICALO_PAQ_NUEVAS, nuevasVelocidades: true },
   { id: 'tecamac', nombre: 'Tecámac', estado: 'Estado de México', planes: PLANES_COMUNICALO_PAQD },
   { id: 'zumpango', nombre: 'Zumpango', estado: 'Estado de México', planes: PLANES_COMUNICALO_L },
   { id: 'coacalco', nombre: 'Coacalco de Berriozábal', estado: 'Estado de México', planes: PLANES_COMUNICALO_MET },
