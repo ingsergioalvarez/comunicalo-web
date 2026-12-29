@@ -58,10 +58,12 @@ export const PLANES_COMUNICALO_PAQD = [
 // Fecha desde la que rigen las nuevas velocidades (se muestra como aviso de vigencia en tarjetas, Hogar e Inicio).
 export const VIGENCIA_NUEVAS = '4 de enero de 2027';
 const NUEVA = { nuevo: true, regulador: 'CRT', instalacion: 350, telefonia: MINUTOS, vigencia: VIGENCIA_NUEVAS };
+// Sin `pdf` a propósito: las fichas PAQ 150/250/500 recibidas incluían a Tecámac y aquí no aplican.
+// Cuando llegue el formato correcto, agregar `pdf: doc('tarifas/paq-XXX.pdf')` a cada plan.
 export const PLANES_COMUNICALO_PAQ_NUEVAS = [
-  plan('paq-150', 'PAQ 150', 150, 350, '', { ...NUEVA, subida: 75, pdf: doc('tarifas/paq-150.pdf') }),
-  plan('paq-250', 'PAQ 250', 250, 500, '', { ...NUEVA, subida: 125, pdf: doc('tarifas/paq-250.pdf') }),
-  plan('paq-500', 'PAQ 500', 500, 800, '', { ...NUEVA, subida: 250, pdf: doc('tarifas/paq-500.pdf') }),
+  plan('paq-150', 'PAQ 150', 150, 350, '', { ...NUEVA, subida: 75 }),
+  plan('paq-250', 'PAQ 250', 250, 500, '', { ...NUEVA, subida: 125 }),
+  plan('paq-500', 'PAQ 500', 500, 800, '', { ...NUEVA, subida: 250 }),
 ];
 
 // Serie L — Zumpango (Tolcayuca pasó a las nuevas velocidades PAQ 150/250/500)
