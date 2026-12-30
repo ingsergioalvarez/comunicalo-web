@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
-import { X, Zap, ExternalLink, FilePen, Gauge, Wallet, Building2, IdCard, ShieldCheck } from 'lucide-react';
+import { X, Zap, ExternalLink, FilePen, Gauge, Wallet, Building2, IdCard, ShieldCheck, CalendarDays } from 'lucide-react';
 import { LINKS } from '../data/site';
+import { VIGENCIA_NUEVAS } from '../data/planes';
 import { imgResp } from '../imagenes';
 
 // Pop-up de /hogar: invita a TODOS los clientes (todos los fraccionamientos) a firmar su nuevo contrato
@@ -74,6 +75,7 @@ export default function AvisoContrato({ onVerPlanes, marca = 'comunicalo' }) {
                 <li><Building2 size={18} aria-hidden="true" /><span><strong>Acude a tu sucursal MAXVISION</strong> para actualizarlo.</span></li>
                 <li><IdCard size={18} aria-hidden="true" /><span><strong>Lleva tu identificación oficial</strong> para que podamos actualizar tu contrato.</span></li>
               </ul>
+              <p className="aviso-crt-vigencia"><CalendarDays size={16} aria-hidden="true" /><span>*A partir del <strong>{VIGENCIA_NUEVAS}</strong> podrás actualizar tu contrato en sucursal.</span></p>
               <div className="aviso-crt-acciones">
                 <button type="button" className="btn btn-mx" onClick={cerrar}>Entendido</button>
               </div>
@@ -91,6 +93,7 @@ export default function AvisoContrato({ onVerPlanes, marca = 'comunicalo' }) {
                 <li><FilePen size={18} aria-hidden="true" /><span><strong>Actualízalo en minutos</strong>, en línea y sin ir a sucursal.</span></li>
               </ul>
               <p className="aviso-crt-cta-txt">No olvides actualizar tu contrato: es lo que te permitirá acceder a los beneficios que vienen.</p>
+              <p className="aviso-crt-vigencia"><CalendarDays size={16} aria-hidden="true" /><span>*A partir del <strong>{VIGENCIA_NUEVAS}</strong> podrás firmar tu contrato nuevo y acceder a las nuevas velocidades.</span></p>
               <div className="aviso-crt-acciones">
                 <a href={LINKS.portalClientes} target="_blank" rel="noopener noreferrer" className="btn btn-accent" onClick={cerrar}>
                   Ir a mi portal y firmar <ExternalLink size={16} />

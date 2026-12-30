@@ -437,11 +437,11 @@ export default function Hogar() {
               },
               {
                 p: 'Ya soy cliente, ¿tengo que actualizar mi contrato?',
-                r: 'Sí. La Comisión Reguladora de Telecomunicaciones (CRT) asumió las funciones del antiguo IFT, que dejó de existir. Por cumplimiento regulatorio, todos nuestros clientes, en todos los fraccionamientos, deben actualizar su contrato. Tu renta mensual no cambia. Hazlo en tu portal de clientes (portalclientes.grupocomunicalo.mx/portal).'
+                r: 'Sí. La Comisión Reguladora de Telecomunicaciones (CRT) asumió las funciones del antiguo IFT, que dejó de existir. Por cumplimiento regulatorio, todos nuestros clientes, en todos los fraccionamientos, deben actualizar su contrato. Tu renta mensual no cambia. Hazlo en tu portal de clientes (portalclientes.grupocomunicalo.mx/portal) a partir del 4 de enero de 2027.'
               },
               {
                 p: '¿Mi servicio puede subir de velocidad con el nuevo contrato?',
-                r: 'Estamos trabajando para mejorar el servicio de todos nuestros clientes. En tu portal puedes validar si ya eres candidato a las nuevas velocidades; para acceder a ellas y a los beneficios que vienen, es necesario haber actualizado tu contrato.'
+                r: 'Estamos trabajando para mejorar el servicio de todos nuestros clientes. En tu portal puedes validar si ya eres candidato a las nuevas velocidades; para acceder a ellas y a los beneficios que vienen, es necesario haber actualizado tu contrato. La firma del contrato nuevo y las nuevas velocidades están disponibles a partir del 4 de enero de 2027.'
               },
               {
                 p: '¿Los paquetes de Internet + Teléfono tienen plazo forzoso?',

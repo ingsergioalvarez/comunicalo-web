@@ -2,6 +2,7 @@ import React from 'react';
 import { ExternalLink } from 'lucide-react';
 import { Ext } from '../router';
 import { LINKS } from '../data/site';
+import { VIGENCIA_NUEVAS } from '../data/planes';
 import { imgResp } from '../imagenes';
 
 // Banner del cambio de contrato por la CRT (sustituyó al IFT). Va debajo de los paquetes.
@@ -27,6 +28,7 @@ export default function BannerContrato({ marca = 'comunicalo' }) {
             <p>
               <strong>Acude a tu sucursal MAXVISION y lleva tu identificación oficial</strong> para que actualicemos tu contrato.
             </p>
+            <p className="nv-aviso-vigencia">*A partir del <strong>{VIGENCIA_NUEVAS}</strong> podrás actualizar tu contrato en sucursal.</p>
           </>
         ) : (
           <>
@@ -38,6 +40,7 @@ export default function BannerContrato({ marca = 'comunicalo' }) {
             <p>
               <strong>Estamos trabajando para mejorar el servicio de todos nuestros clientes.</strong> Entra a tu portal, valida si ya eres candidato a las nuevas velocidades y no olvides actualizar tu contrato para acceder a los beneficios que vienen.
             </p>
+            <p className="nv-aviso-vigencia">*A partir del <strong>{VIGENCIA_NUEVAS}</strong> podrás firmar tu contrato nuevo y acceder a las nuevas velocidades.</p>
             <Ext href={LINKS.portalClientes} className="btn btn-accent btn-sm">
               Firmar en mi portal <ExternalLink size={14} />
             </Ext>

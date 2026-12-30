@@ -2374,3 +2374,10 @@ ul, ol.steps { list-style: none; }
 
 /* Leyenda en letra chica (*) de las nuevas velocidades: la velocidad se entrega en el router */
 .aviso-velocidad { margin: 14px auto 0; max-width: 860px; font-size: .72rem; line-height: 1.5; color: var(--muted, #5B6B80); text-align: justify; }
+
+/* Aviso de vigencia (4 de enero) en el pop-up y el banner del cambio de contrato; siempre visible */
+.aviso-crt-vigencia { display: flex; align-items: flex-start; gap: 8px; margin: 2px 0 0; padding: 9px 12px; border-radius: 10px; background: #FFF6DD; color: #5B3B00; border: 1px solid rgba(242, 165, 22, .55); font-size: .84rem; line-height: 1.4; }
+.aviso-crt-vigencia svg { flex-shrink: 0; margin-top: 2px; color: #C77700; }
+.aviso-crt--mx .aviso-crt-vigencia { background: #FFEAEE; color: #6B1028; border-color: rgba(214, 31, 69, .4); }
+.aviso-crt--mx .aviso-crt-vigencia svg { color: var(--mx); }
+.nv-aviso-body .nv-aviso-vigencia { font-size: .82rem; padding: 6px 10px; border-radius: 8px; background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .28); }

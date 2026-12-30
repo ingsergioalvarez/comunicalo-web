@@ -12,7 +12,7 @@ export const FAQ_MAXVISION = [
   },
   {
     p: 'Ya soy cliente, ¿tengo que actualizar mi contrato?',
-    r: 'Sí. El IFT dejó de existir y la Comisión Reguladora de Telecomunicaciones (CRT) asumió sus funciones. Por cumplimiento regulatorio, todos los clientes de MAXVISION en Otumba y Axapusco deben actualizar su contrato. Por ahora el trámite se hace en sucursal: acude a tu sucursal MAXVISION y lleva tu identificación oficial para que podamos actualizar tu contrato.',
+    r: 'Sí. El IFT dejó de existir y la Comisión Reguladora de Telecomunicaciones (CRT) asumió sus funciones. Por cumplimiento regulatorio, todos los clientes de MAXVISION en Otumba y Axapusco deben actualizar su contrato. Por ahora el trámite se hace en sucursal: acude a tu sucursal MAXVISION y lleva tu identificación oficial para que podamos actualizar tu contrato. La actualización está disponible a partir del 4 de enero de 2027.',
   },
   {
     p: '¿Los paquetes tienen plazo forzoso?',
