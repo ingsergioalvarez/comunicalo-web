@@ -51,14 +51,14 @@ export const PLANES_COMUNICALO_PAQD = [
 ];
 
 // NUEVAS VELOCIDADES — PAQ 150/250/500 (internet + telefonía, sin TV): Tizayuca (todas las colonias,
-// incl. Fracc. Villa Magna) y Tolcayuca. Los TV 150/250/500 aplican solo en Fracc. Villa Magna. Tecámac conserva PAQ D.
+// incl. Fracc. Villa Magna). Los TV 150/250/500 aplican solo en Fracc. Villa Magna. Tecámac conserva PAQ D.
 // Tarifas registradas ante la Comisión Reguladora de Telecomunicaciones (CRT), que sustituyó al IFT.
 // Requieren nuevo contrato; los clientes actuales las solicitan desde su portal (LINKS.portalClientes).
 // El folio de inscripción viene vacío en las fichas: cuando la CRT lo asigne, ponerlo en `folio`.
 // Fecha desde la que rigen las nuevas velocidades (se muestra como aviso de vigencia en tarjetas, Hogar e Inicio).
 export const VIGENCIA_NUEVAS = '4 de enero de 2027';
 // Leyenda en letra chica para los paquetes de nuevas velocidades (igual que en el portal de clientes).
-export const AVISO_VELOCIDAD = '*La velocidad de tu paquete se entrega directamente en el router. Las pruebas de velocidad por WiFi pueden variar en cada medición por distancia, muros, interferencias, equipos conectados y la capacidad de tu dispositivo. Para ver velocidades altas por WiFi (150, 250 o 500 Mbps) se requiere un equipo con WiFi 6 (la tecnología más reciente de WiFi); dispositivos con WiFi 4 o 5 pueden mostrar menos velocidad por límites de su antena, aunque el servicio llegue completo al router.';
+export const AVISO_VELOCIDAD = '*La velocidad de tu paquete se entrega directamente en el router. Las pruebas de velocidad por WiFi pueden variar en cada medición por distancia, muros, interferencias, equipos conectados y la capacidad de tu dispositivo. Para ver velocidades altas por WiFi (150, 250 o 500 Mbps) se requiere un equipo con WiFi 6 o superior; dispositivos con WiFi 4 o 5 pueden mostrar menos velocidad por límites de su antena, aunque el servicio llegue completo al router.';
 const NUEVA = { nuevo: true, regulador: 'CRT', instalacion: 350, telefonia: MINUTOS, vigencia: VIGENCIA_NUEVAS };
 // Sin `pdf` a propósito: las fichas PAQ 150/250/500 recibidas incluían a Tecámac y aquí no aplican.
 // Cuando llegue el formato correcto, agregar `pdf: doc('tarifas/paq-XXX.pdf')` a cada plan.
@@ -68,7 +68,7 @@ export const PLANES_COMUNICALO_PAQ_NUEVAS = [
   plan('paq-500', 'PAQ 500', 500, 800, '', { ...NUEVA, subida: 250 }),
 ];
 
-// Serie L — Zumpango (Tolcayuca pasó a las nuevas velocidades PAQ 150/250/500)
+// Serie L — Tolcayuca y Zumpango
 export const PLANES_COMUNICALO_L = [
   plan('l-30', 'L-30', 30, 400, 1376655, { subida: 6, pdf: doc('tarifas/l-30.pdf'), telefonia: MINUTOS }),
   plan('l-50', 'L-50', 50, 600, 1377627, { subida: 10, pdf: doc('tarifas/l-50.pdf'), telefonia: MINUTOS }),
@@ -124,7 +124,7 @@ export const PLANES_COMUNICALO_TV_NOPALTEPEC = [
 export const ZONAS_HOGAR = [
   { id: 'tizayuca', nombre: 'Tizayuca', estado: 'Hidalgo', planes: PLANES_COMUNICALO_PAQ_NUEVAS, nuevasVelocidades: true },
   { id: 'tizayuca-villa-magna', nombre: 'Tizayuca (Fracc. Villa Magna)', estado: 'Hidalgo', planes: PLANES_COMUNICALO_PAQ_NUEVAS, planesTv: PLANES_COMUNICALO_TV_TIZAYUCA, nuevasVelocidades: true },
-  { id: 'tolcayuca', nombre: 'Tolcayuca', estado: 'Hidalgo', planes: PLANES_COMUNICALO_PAQ_NUEVAS, nuevasVelocidades: true },
+  { id: 'tolcayuca', nombre: 'Tolcayuca', estado: 'Hidalgo', planes: PLANES_COMUNICALO_L },
   { id: 'tecamac', nombre: 'Tecámac', estado: 'Estado de México', planes: PLANES_COMUNICALO_PAQD },
   { id: 'zumpango', nombre: 'Zumpango', estado: 'Estado de México', planes: PLANES_COMUNICALO_L },
   { id: 'coacalco', nombre: 'Coacalco de Berriozábal', estado: 'Estado de México', planes: PLANES_COMUNICALO_MET },
