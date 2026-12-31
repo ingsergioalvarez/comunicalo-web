@@ -1555,13 +1555,15 @@ ul, ol.steps { list-style: none; }
 .plans-gate.is-locked > .plans-gate-content { opacity: .92; user-select: none; pointer-events: none; }
 .plan-price-locked .plan-price-val, .plan-price-locked .plan-price-period { filter: blur(6px); }
 .zona-gate { position: absolute; inset: 0; z-index: 5; display: flex; justify-content: center; align-items: flex-end; padding: 0 12px 64px; pointer-events: none; }
+@media (min-width: 700px) { .zona-gate { align-items: center; padding-bottom: 36px; } }
 .zona-gate-card {
   pointer-events: auto;
   width: 100%; max-width: 400px; display: grid; gap: 12px; padding: 20px;
-  border-radius: 18px; color: #fff;
-  background: linear-gradient(150deg, #1F4BA5 0%, #142A44 100%);
-  border: 1px solid rgba(255, 255, 255, .14);
-  box-shadow: 0 24px 50px -18px rgba(8, 20, 38, .65), 0 0 0 4px rgba(255, 255, 255, .14);
+  border-radius: 18px; color: #0B1B30;
+  /* Ámbar: complementario del azul de las tarjetas, para que el selector resalte sobre ellas */
+  background: linear-gradient(150deg, #FFC857 0%, #F5A623 55%, #EE8A12 100%);
+  border: 1px solid rgba(255, 255, 255, .55);
+  box-shadow: 0 24px 50px -14px rgba(8, 20, 38, .6), 0 0 0 4px rgba(255, 255, 255, .6);
   opacity: 0; transform: translateY(8px); transition: opacity .35s ease, transform .35s ease;
 }
 .zona-gate-card.is-visible { opacity: 1; transform: none; }
@@ -1569,16 +1571,16 @@ ul, ol.steps { list-style: none; }
   .zona-gate-card.is-visible { animation: zona-halo 2.4s ease-in-out .4s 2; }
 }
 @keyframes zona-halo {
-  50% { box-shadow: 0 24px 50px -18px rgba(8, 20, 38, .65), 0 0 0 8px rgba(242, 165, 22, .2); }
+  50% { box-shadow: 0 24px 50px -14px rgba(8, 20, 38, .6), 0 0 0 9px rgba(255, 255, 255, .85); }
 }
-.zona-gate-card .select { border-color: transparent; font-weight: 700; color: var(--text); background-color: #fff; }
+.zona-gate-card .select { border-color: #0B1B30; border-width: 2px; font-weight: 700; color: var(--text); background-color: #fff; }
 :root[data-theme="dark"] .zona-gate-card .select { color: #0B1B30; }
-.zona-gate-step { font-size: .7rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #8DB4F5; }
-.zona-gate-tv { display: flex; align-items: center; gap: 8px; font-size: .8rem; font-weight: 700; color: #DCEAF7; }
-.zona-gate-tv svg { color: #8DB4F5; flex-shrink: 0; }
+.zona-gate-step { font-size: .7rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #5C2E00; }
+.zona-gate-tv { display: flex; align-items: center; gap: 8px; font-size: .8rem; font-weight: 700; color: #1B2A41; }
+.zona-gate-tv svg { color: #0B1B30; flex-shrink: 0; }
 @media (prefers-reduced-motion: reduce) { .zona-gate-card { transition: none; } }
 .zona-gate-head { display: flex; gap: 12px; align-items: center; }
-.zona-gate-icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .28); color: #fff; }
+.zona-gate-icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; background: #0B1B30; border: 1px solid rgba(11, 27, 48, .4); color: #FFC857; }
 .zona-gate-title { font-weight: 800; line-height: 1.25; font-size: 1.02rem; }
 
 /* ----------------- Paquetes con televisión ----------------- */
